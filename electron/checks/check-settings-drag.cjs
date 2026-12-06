@@ -45,6 +45,16 @@ exports.run = async ({
       "Dragging settings must not move main window",
     );
   }
+  const aboutVersion = await settings.webContents.executeJavaScript(`(async () => {
+    document.querySelectorAll('.preferences-nav button')[2].click();
+    await new Promise(requestAnimationFrame);
+    return document.querySelector('.preferences-about p')?.textContent.trim();
+  })()`);
+  assert.equal(
+    aboutVersion.replace(/^\((32|64)位\)\s*/, ""),
+    `版本：${require("electron").app.getVersion()}`,
+    "About shows the running application version",
+  );
   const movedTo = settings.getBounds();
   await settings.webContents.executeJavaScript(
     "document.querySelectorAll('.preferences-nav button')[1].click()",

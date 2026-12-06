@@ -1,0 +1,173 @@
+.desktop-shell {
+  height: 100vh;
+  display: grid;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e1e5ed;
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-rows: 40px 50px minmax(0, 1fr);
+}
+.rail {
+  width: 64px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #fff, #f5f7fb 10%, #f5f7fb);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 20px 0 16px;
+  gap: 8px;
+  grid-row: 3;
+}
+.brand {
+  color: #149bff;
+  margin: 0 0 27px;
+}
+.rail-item {
+  width: 64px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  color: #495366;
+  border-radius: 0;
+  font-size: 12px;
+  text-decoration: none;
+}
+.rail-item:hover {
+  background: transparent;
+  color: #258aff;
+}
+.rail-item.router-link-active {
+  color: #258aff;
+  background: transparent;
+  font-weight: 600;
+}
+.rail-spacer {
+  flex: 1;
+}
+.rail-icon {
+  position: relative;
+}
+.count {
+  position: absolute;
+  right: -12px;
+  top: -7px;
+  border-radius: 9px;
+  background: #168bff;
+  color: white;
+  min-width: 15px;
+  height: 15px;
+  line-height: 15px;
+  text-align: center;
+  font-size: 9px;
+  font-style: normal;
+}
+.avatar {
+  margin-top: 12px;
+  width: 33px;
+  height: 33px;
+  border: 1px solid #d6deec;
+  border-radius: 50%;
+  background: #e3eaf7;
+  color: #8696b5;
+}
+.workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  grid-row: 3;
+  min-height: 0;
+}
+.titlebar {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  -webkit-app-region: drag;
+  padding-left: 10px;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  background: #f1f3f8;
+}
+.product-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #030b1a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  align-self: end;
+  padding: 0 20px 0 15px;
+  background: #fff;
+  border-radius: 8px 8px 0 0;
+}
+.product-name small {
+  font-size: 10px;
+  font-weight: 400;
+  color: #9aa3b4;
+  margin-left: 9px;
+}
+.title-spacer {
+  flex: 1;
+}
+.titlebar button {
+  -webkit-app-region: no-drag;
+  width: 40px;
+  height: 40px;
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: #6f788a;
+}
+.titlebar button:hover {
+  background: #f0f2f6;
+}
+.titlebar button.window-close:hover {
+  background: #f15454;
+  color: white;
+}
+.account-name {
+  color: #80899a;
+  font-size: 12px;
+  margin-right: 22px;
+}
+.page-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.statusbar {
+  height: 29px;
+  border-top: 1px solid #f1f3f7;
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  font-size: 10px;
+  color: #99a1af;
+  padding: 0 22px;
+}
+.statusbar > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.footer-space {
+  flex: 1;
+}
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e8b74d;
+}
+.status-dot.ready {
+  background: #47bf97;
+}
+.status-dot.failed {
+  background: #ef7474;
+}

@@ -123,7 +123,8 @@ exports.run = async ({
       ["folder-y", "pdf", "zip"],
       "Official file artwork must load from the built application",
     );
-    // Exercise the visible sort controls through IPC, including both directions.
+    // A completely loaded directory is sorted in place, without requesting page one.
+    const beforeSort = sortRequests.length;
     for (const [key, cell] of [
       ["size", "size"],
       ["time", "date"],
@@ -136,7 +137,8 @@ exports.run = async ({
             `document.querySelector('.file-table th.${cell}-cell').getAttribute('aria-sort') === '${descending ? "descending" : "ascending"}' && !document.querySelector('.ant-spin-spinning')`,
           ),
         );
-        assert.deepEqual(sortRequests.at(-1), [key, String(descending)]);
+        assert.equal(sortRequests.length, beforeSort);
+        if (key === "size") assert.ok(await js(`document.querySelectorAll(".file-table tbody .file-name")[1].textContent.includes("${descending ? ".zip" : ".pdf"}")`));
       }
     }
     await click(".file-table th.name-cell button");
@@ -232,6 +234,7 @@ exports.run = async ({
       "document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))",
     );
     await waitFor(() => js("!document.querySelector('.file-context-menu')"));
+    const expectedName = await js("document.querySelector('.file-table tbody tr:nth-child(3) .file-name').textContent.trim()");
     await js(
       `document.querySelector('.file-table tbody tr:nth-child(3)').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:innerWidth-2,clientY:innerHeight-2}))`,
     );
@@ -261,11 +264,7 @@ exports.run = async ({
       "[...document.querySelectorAll('.file-context-menu button')].find(b=>b.textContent.trim()==='重命名').click()",
     );
     await waitFor(() => js("!!document.querySelector('.ant-modal input')"));
-    assert.ok(
-      await js(
-        "document.querySelector('.ant-modal input').value.startsWith('较长的文件名')",
-      ),
-    );
+    assert.equal(await js("document.querySelector('.ant-modal input').value"), expectedName);
     await click(".ant-modal-close");
     await new Promise((r) => setTimeout(r, 350));
     await js(

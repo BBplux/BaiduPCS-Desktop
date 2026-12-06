@@ -3,12 +3,13 @@ import { computed, ref, watch, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { useDisk } from "../store";
-import { call, bytes, done, taskName, progress } from "../api";
-import type { Task } from "../types";
+import { call, done } from "../api";
+import type { Task, TaskAction } from "../types";
 import headerSortActive from "../assets/official/controls/header-sort-active.svg";
 import Icon from "../components/Icon.vue";
-import FileIcon from "../components/FileIcon.vue";
 import EmptyIllustration from "../components/EmptyIllustration.vue";
+import TransferRow from "../components/TransferRow.vue";
+
 const store = useDisk(),
   kind = ref<"download" | "upload">("download"),
   completed = ref(false),
@@ -35,6 +36,7 @@ const tasks = computed(() => {
     : list;
 });
 watch([kind, completed], () => selected.value.clear());
+
 const listElement = ref<HTMLElement | null>(null),
   scrollTop = ref(0),
   viewportHeight = ref(640);
@@ -48,6 +50,7 @@ watch(listElement, (element) => {
   resizeObserver.observe(element);
 });
 onUnmounted(() => resizeObserver?.disconnect());
+
 const virtual = computed(() => tasks.value.length > 120);
 const visibleCount = computed(() => Math.ceil(viewportHeight.value / 64) + 10);
 const startRow = computed(() =>
@@ -71,29 +74,24 @@ watch(tasks, (list) => {
   const keys = new Set(list.map(key));
   selected.value = new Set([...selected.value].filter((k) => keys.has(k)));
 });
+
 const allSelected = computed(
   () =>
     tasks.value.length > 0 &&
     tasks.value.every((t) => selected.value.has(key(t))),
 );
+const key = (t: Task) => t.kind + ":" + t.id;
 function selectTask(t: Task) {
   const k = key(t);
-  selected.value.has(k) ? selected.value.delete(k) : selected.value.add(k);
+  if (selected.value.has(k)) selected.value.delete(k);
+  else selected.value.add(k);
 }
 function selectAll() {
   selected.value = allSelected.value
     ? new Set()
     : new Set(tasks.value.map(key));
 }
-function completionTime(t: Task) {
-  if (!t.completed_at) return "—";
-  const date = new Date(t.completed_at * 1000);
-  if (Number.isNaN(date.getTime())) return "—";
-  const today = new Date();
-  if (date.toDateString() === today.toDateString())
-    return date.toLocaleTimeString("zh-CN", { hour12: false });
-  return `${date.getFullYear() === today.getFullYear() ? "" : date.getFullYear() + "年"}${date.getMonth() + 1}月${date.getDate()}日`;
-}
+
 const showProgressColumn = computed(
   () => !completed.value || kind.value === "upload",
 );
@@ -101,30 +99,7 @@ const canResume = (t: Task) => ["paused", "failed"].includes(t.status);
 const canPause = (t: Task) => !done(t) && !canResume(t);
 const resumeAvailable = computed(() => tasks.value.some(canResume));
 const pauseAvailable = computed(() => tasks.value.some(canPause));
-const key = (t: Task) => t.kind + ":" + t.id;
-const transferring = (t: Task) =>
-  ["downloading", "uploading"].includes(t.status);
-const transferred = (t: Task) =>
-  (t.kind === "download" ? t.downloaded_size : t.uploaded_size) || 0;
-function remaining(t: Task) {
-  if (
-    !transferring(t) ||
-    !Number.isFinite(t.speed) ||
-    t.speed <= 0 ||
-    !t.total_size
-  )
-    return "—";
-  const seconds = Math.ceil(
-    Math.max(0, t.total_size - transferred(t)) / t.speed,
-  );
-  return [
-    Math.floor(seconds / 3600),
-    Math.floor(seconds / 60) % 60,
-    seconds % 60,
-  ]
-    .map((n) => String(n).padStart(2, "0"))
-    .join(":");
-}
+
 async function upload() {
   try {
     const added = await call("upload:choose", { dir: "/", folder: false });
@@ -137,6 +112,7 @@ async function upload() {
     message.error((error as Error).message);
   }
 }
+
 async function openDirectory(t: Task) {
   try {
     if (t.kind === "upload") {
@@ -151,26 +127,12 @@ async function openDirectory(t: Task) {
     message.error((error as Error).message);
   }
 }
-const statusNames: Record<string, string> = {
-  pending: "等待中",
-  downloading: "下载中",
-  uploading: "上传中",
-  paused: "已暂停",
-  failed: "失败",
-  completed: "已完成",
-  rapid_upload_success: "秒传完成",
-  checking_rapid: "正在校验",
-  encrypting: "处理中",
-  decrypting: "处理中",
-  skipped: "已跳过",
-  scanning: "正在扫描",
-  cancelled: "已取消",
-};
-async function action(t: Task, action: string) {
+
+async function action(t: Task, actionName: TaskAction) {
   if (busy.value.has(key(t))) return;
   busy.value.add(key(t));
   try {
-    await call("tasks:action", { id: t.id, kind: t.kind, action });
+    await call("tasks:action", { id: t.id, kind: t.kind, action: actionName });
     await store.refreshTasks();
   } catch (e) {
     message.error((e as Error).message);
@@ -178,6 +140,7 @@ async function action(t: Task, action: string) {
     busy.value.delete(key(t));
   }
 }
+
 async function batch(actionName: "pause" | "resume") {
   if (batchBusy.value) return;
   const targets = tasks.value.filter(
@@ -198,6 +161,7 @@ async function batch(actionName: "pause" | "resume") {
     batchBusy.value = false;
   }
 }
+
 function removeAll(task?: Task, selection = false) {
   if (batchBusy.value || busy.value.size || !tasks.value.length) return;
   const targets = task
@@ -226,16 +190,15 @@ function removeAll(task?: Task, selection = false) {
       batchBusy.value = false;
     },
     async onOk() {
-      let failures = 0;
       try {
         const result = await call("tasks:batch", {
           kind: targets[0]!.kind,
           ids: targets.map((t) => t.id),
           action: "delete",
         });
-        failures = result.failed;
         await store.refreshTasks();
-        if (failures) message.error(`${failures} 个任务处理失败，请重试`);
+        if (result.failed)
+          message.error(`${result.failed} 个任务处理失败，请重试`);
         else message.success(isCompleted ? "已清空记录" : "已删除任务");
       } catch (error) {
         message.error((error as Error).message);
@@ -380,133 +343,22 @@ function removeAll(task?: Task, selection = false) {
           aria-hidden="true"
           :style="{ height: startRow * 64 + 'px' }"
         />
-        <div
+        <TransferRow
           v-for="t in visibleTasks"
           :key="key(t)"
-          class="task-row"
-          :class="{ selected: selected.has(key(t)) }"
-          :data-task="key(t)"
-          @click="selectTask(t)"
-        >
-          <div class="task-info">
-            <a-checkbox
-              class="task-checkbox"
-              :checked="selected.has(key(t))"
-              :aria-label="'选择 ' + taskName(t)"
-              @click.stop
-              @change="selectTask(t)"
-            />
-            <span class="task-file-icon"
-              ><FileIcon :name="taskName(t)" :folder="t.folder" :size="32"
-            /></span>
-            <strong :title="t.remote_path">{{ taskName(t) }}</strong>
-            <div class="task-actions" @click.stop>
-              <a-button
-                v-if="!done(t)"
-                type="text"
-                :loading="busy.has(key(t))"
-                :disabled="batchBusy"
-                :title="
-                  t.status === 'failed'
-                    ? '重试'
-                    : t.status === 'paused'
-                      ? '继续'
-                      : '暂停'
-                "
-                @click="
-                  action(
-                    t,
-                    ['paused', 'failed'].includes(t.status)
-                      ? 'resume'
-                      : 'pause',
-                  )
-                "
-                ><Icon
-                  :name="
-                    ['paused', 'failed'].includes(t.status)
-                      ? 'row-play'
-                      : 'row-pause'
-                  "
-                  :size="32"
-              /></a-button>
-              <a-button
-                v-if="t.kind === 'download' || done(t)"
-                type="text"
-                title="查看所在位置"
-                aria-label="查看所在位置"
-                data-action="open-directory"
-                :disabled="t.kind === 'upload' ? !t.remote_path : !t.local_path"
-                @click="openDirectory(t)"
-                ><Icon name="row-location" :size="32"
-              /></a-button>
-              <a-button
-                type="text"
-                :title="done(t) ? '清除记录' : '删除任务'"
-                :aria-label="done(t) ? '清除记录' : '删除任务'"
-                :disabled="batchBusy || busy.size > 0"
-                @click="removeAll(t)"
-              >
-                <Icon name="trash" :size="16" />
-              </a-button>
-            </div>
-          </div>
-          <span class="task-size"
-            ><template v-if="!completed"
-              >{{ bytes(transferred(t), 2) }}/</template
-            >{{ bytes(t.total_size, 2) }}</span
-          >
-          <div v-if="showProgressColumn" class="task-progress-cell">
-            <span
-              :class="{
-                'error-text': t.status === 'failed',
-                'task-speed': transferring(t),
-              }"
-              >{{
-                transferring(t)
-                  ? bytes(t.speed, 2) + "/s"
-                  : statusNames[t.status] || t.status
-              }}</span
-            >
-            <a-progress
-              v-if="!done(t)"
-              :percent="progress(t)"
-              :show-info="false"
-              :stroke-width="3"
-              :stroke-color="
-                transferring(t)
-                  ? { '0%': '#ffe8b0', '100%': '#ffb4bf' }
-                  : undefined
-              "
-              :status="t.status === 'failed' ? 'exception' : 'normal'"
-            />
-            <div v-if="transferring(t)" class="task-remaining">
-              剩余时间: {{ remaining(t) }}
-            </div>
-            <p
-              v-if="t.failure_reason || t.error"
-              class="error-text task-error"
-              :title="t.failure_reason || t.error"
-            >
-              {{ t.failure_reason || t.error }}
-            </p>
-          </div>
-          <span
-            v-if="completed"
-            class="task-time"
-            :title="
-              t.completed_at
-                ? new Date(t.completed_at * 1000).toLocaleString('zh-CN')
-                : ''
-            "
-            >{{
-              completed
-                ? completionTime(t)
-                : ["downloading", "uploading"].includes(t.status)
-                  ? bytes(t.speed) + "/s"
-                  : "—"
-            }}</span
-          >
-        </div>
+          :task="t"
+          :task-key="key(t)"
+          :selected="selected.has(key(t))"
+          :busy="busy.has(key(t))"
+          :batch-busy="batchBusy"
+          :any-busy="busy.size > 0"
+          :completed="completed"
+          :show-progress-column="showProgressColumn"
+          @select="selectTask"
+          @action="action"
+          @open-directory="openDirectory"
+          @remove="removeAll"
+        />
         <div
           v-if="virtual"
           aria-hidden="true"

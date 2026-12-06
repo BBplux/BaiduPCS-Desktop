@@ -24,10 +24,11 @@ async function checkDownloadDirectory(directory, requiredBytes = 0) {
     await handle.close();
   } catch (error) {
     if (error.code === "ENOENT")
-      throw Error(
+      throw new Error(
         "下载目录不存在，可能已移动或删除。请在设置中重新选择下载位置。",
+        { cause: error },
       );
-    throw Error(transferError(error));
+    throw new Error(transferError(error), { cause: error });
   } finally {
     if (probe) await fs.unlink(probe);
   }
@@ -36,7 +37,7 @@ async function checkUploadSource(local) {
   try {
     return await fs.stat(local);
   } catch (error) {
-    throw Error(transferError(error));
+    throw new Error(transferError(error), { cause: error });
   }
 }
 module.exports = { checkDownloadDirectory, checkUploadSource };

@@ -11,7 +11,12 @@ function same(actual, expected, name) {
   if (!actual.equals(expected))
     throw new Error(`Packaged content mismatch: ${name}`);
 }
+const contents = asar.listPackage(archive).map((file) => file.replaceAll("\\", "/"));
+if (contents.some((file) => file.startsWith("/electron/checks/")))
+  throw new Error("Packaged application includes development checks");
 for (const file of [
+  ...fs.readdirSync("electron").filter((name) => /\.(cjs|json)$/.test(name)).map((name) => `electron/${name}`),
+  "dist/index.html",
   "LICENSE",
   "NOTICE",
   "THIRD_PARTY_NOTICES.md",

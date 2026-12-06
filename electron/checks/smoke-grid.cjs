@@ -35,7 +35,9 @@ exports.run = async ({ mainWindow, backend, output }) => {
     try {
       return await mainWindow.webContents.executeJavaScript(code);
     } catch (error) {
-      throw new Error(`Grid check failed: ${code}\n${error.message}`);
+      throw new Error(`Grid check failed: ${code}\n${error.message}`, {
+        cause: error,
+      });
     }
   };
   const click = (selector) =>

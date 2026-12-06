@@ -2,10 +2,13 @@
 import { ref, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
 import { message } from "ant-design-vue";
+import aboutLogo from "../assets/official/brand/about.png";
+import { productName, version as clientVersion } from "../../package.json";
 import { useDisk } from "../store";
 import { call } from "../api";
 import Icon from "../components/Icon.vue";
 const store = useDisk();
+const bitness = ref("");
 const section = ref(useRoute().query.section === "about" ? "about" : "startup");
 const sections = [
   { key: "startup", label: "启动设置", icon: "settings-startup" },
@@ -15,6 +18,12 @@ const sections = [
 const saving = ref(false);
 let unsubscribe: (() => void) | undefined;
 onMounted(() => {
+  const hints = (navigator as Navigator & { userAgentData?: {
+    getHighEntropyValues(keys: string[]): Promise<{ bitness?: string }>;
+  } }).userAgentData;
+  void hints?.getHighEntropyValues(["bitness"]).then(({ bitness: value }) => {
+    if (value === "32" || value === "64") bitness.value = value;
+  }).catch(() => {});
   unsubscribe = window.desktop.on((event) => {
     if (
       event.type === "settings-section" &&
@@ -64,7 +73,7 @@ async function choose() {
         <Icon :name="item.icon" :size="16" />{{ item.label }}
       </button>
     </nav>
-    <main v-if="store.settings" class="preferences-content">
+    <main v-if="store.settings" class="preferences-content" :class="{ 'about-content': section === 'about' }">
       <h2>{{ sections.find((s) => s.key === section)?.label }}</h2>
       <div v-if="section === 'startup'" class="preferences-checks">
         <a-checkbox
@@ -150,19 +159,10 @@ async function choose() {
         </section>
       </template>
       <section v-else class="preferences-about">
-        <Icon name="cloud" :size="48" />
-        <h3>网盘桌面</h3>
-        <p>0.1.0 · 第三方客户端</p>
-        <p>界面参考最新版百度网盘</p>
-        <p>BaiduPCS-Rust {{ store.backend.version }}</p>
-        <p>无广告，不采集使用行为。账号 Cookie 保存在本机。</p>
-        <p :class="{ 'error-text': store.backend.state === 'failed' }">
-          后台：{{
-            store.backend.state === "ready"
-              ? "已连接"
-              : store.backend.error || "正在启动"
-          }}
-        </p>
+        <img :src="aboutLogo" width="68" height="68" alt="" />
+        <h3>{{ productName }}</h3>
+        <p><span v-if="bitness">({{ bitness }}位) </span>版本：{{ clientVersion }}</p>
+        <p>BaiduPCS-Rust：{{ store.backend.version && store.backend.version !== 'unknown' ? store.backend.version : '版本未知' }}</p>
       </section>
     </main>
   </div>

@@ -4,17 +4,18 @@ GitHub Actions 工作流位于 `.github/workflows/release.yml`，构建 Windows 
 
 ## 手动验证构建
 
-在 GitHub 仓库的 Actions 页面选择 **Build and release Windows**，点击 **Run workflow** 并选择分支。手动运行会执行完整发布检查、打包和打包后的冒烟检查，通过后上传 `windows-x64-release` 构建产物，保留14天；手动运行不会创建或发布 Release。
+在 GitHub 仓库的 Actions 页面选择 **Build and release Windows**，点击 **Run workflow** 并选择分支。手动运行会执行适用于 CI 的发布检查、打包和打包后的冒烟检查，通过后上传 `windows-x64-release` 构建产物，保留14天；手动运行不会创建或发布 Release。
 
 ## 标签发布
 
-1. 更新 `package.json` 与 `package-lock.json` 的项目版本，保持一致。可使用 `npm version 0.1.1 --no-git-tag-version`，随后提交修改。
+1. 更新 `package.json` 与 `package-lock.json` 的项目版本，保持一致。可使用 `npm version patch --no-git-tag-version`，随后提交修改。
 2. 将已核对的提交推送到远端，再为该提交创建版本标签。
 
    ```powershell
    git push origin main
-   git tag -a v0.1.1 -m "Release v0.1.1"
-   git push origin v0.1.1
+   $tag = "v" + (Get-Content package.json -Raw | ConvertFrom-Json).version
+   git tag -a $tag -m "Release $tag"
+   git push origin $tag
    ```
 
 3. 查看 Actions。仅当所有检查和上传完成后，工作流才将 Release 从草稿转为公开。`v0.1.1-beta.1` 这样的标签发布为预发行版；普通版本标记为最新正式版。
@@ -51,3 +52,5 @@ npm run release:verify
 原生设置窗口拖动、真实账号登录和传输、整机睡眠及物理显示器热插拔仍属于人工验收范围，不通过自动化结果宣称已验证。
 
 第三方资源和内核许可范围见 [第三方声明](../THIRD_PARTY_NOTICES.md)；自动构建流程不会改变这些许可条件。
+
+发布检查包含分享、批量分享及文件菜单。成品包使用内置 `--verify-package` 检查渲染页和内核是否正常启动，不从工作目录加载测试代码。

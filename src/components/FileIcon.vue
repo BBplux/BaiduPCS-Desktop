@@ -3,6 +3,7 @@ import { computed } from "vue";
 const props = defineProps<{
   name: string;
   folder?: boolean;
+  folderColor?: "blue" | "yellow";
   category?: number;
   size?: number;
 }>();
@@ -54,9 +55,10 @@ const categories: Record<number, string> = {
   3: "image",
 };
 const kind = computed(() => {
-  if (props.folder) return "folder-y";
-  const extension = props.name.includes(".")
-    ? props.name.split(".").pop()!.toLowerCase()
+  if (props.folder) return props.folderColor === "blue" ? "folder" : "folder-y";
+  const name = props.name || "";
+  const extension = name.includes(".")
+    ? name.split(".").pop()!.toLowerCase()
     : "";
   return extensions[extension] || categories[props.category || 0] || "other";
 });

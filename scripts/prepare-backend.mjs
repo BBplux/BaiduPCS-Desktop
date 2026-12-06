@@ -79,8 +79,8 @@ try {
   await fs.writeFile("vendor/backend/baidu-netdisk-rust.exe", executable);
 } finally {
   const resolved = await fs.realpath(extracted);
-  if (!resolved.startsWith(cache + path.sep))
-    throw new Error("Unexpected extraction directory");
-  await fs.rm(resolved, { recursive: true, force: true });
+  if (resolved.startsWith(cache + path.sep)) {
+    await fs.rm(resolved, { recursive: true, force: true });
+  }
 }
 console.log(`Prepared ${version}; verified pinned SHA-256 ${archiveSha256}`);

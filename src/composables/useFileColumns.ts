@@ -1,9 +1,10 @@
 import { computed, onBeforeUnmount, ref } from "vue";
 
-export function useFileColumns() {
+export function useFileColumns(
+  minimums: readonly number[] = [256, 100, 100, 150],
+) {
   const table = ref<HTMLTableElement | null>(null);
   // The selection checkbox is a separate 44px column in our table.
-  const minimums = [256, 100, 100, 150];
   const widths = ref<number[] | null>(null);
   const resizing = ref<number | null>(null);
   let release: (() => void) | undefined;

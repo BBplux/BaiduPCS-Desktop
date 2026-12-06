@@ -4,6 +4,8 @@ import { useRoute, useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { useDisk } from "./store";
 import { bytes, call } from "./api";
+import menuExitIcon from "./assets/official/controls/main-menu-exit.svg";
+import menuSettingsIcon from "./assets/official/controls/settings.png";
 import Icon from "./components/Icon.vue";
 import Login from "./components/Login.vue";
 import GlobalSearch from "./components/GlobalSearch.vue";
@@ -11,7 +13,7 @@ const store = useDisk(),
   route = useRoute(),
   router = useRouter();
 const floating = computed(() => route.path === "/float");
-const auxiliary = computed(() => floating.value || route.path === "/settings");
+const auxiliary = computed(() => floating.value || route.path === "/settings" || route.path === "/share");
 let unsubscribe: (() => void) | undefined;
 const restarting = ref(false);
 async function restartBackend() {
@@ -40,6 +42,7 @@ async function logout() {
   });
 }
 onMounted(async () => {
+  if (route.path === "/share") return;
   unsubscribe = window.desktop?.on(async (event) => {
     if (event.type === "navigate" && !auxiliary.value) {
       if (event.route === "/settings") await call("settings:open");
@@ -199,16 +202,12 @@ onUnmounted(() => unsubscribe?.());
           </button>
           <template #overlay
             ><a-menu>
-              <a-menu-item @click="call('settings:open')"
-                ><Icon name="settings" :size="17" />设置</a-menu-item
-              >
-              <a-menu-item @click="call('settings:open', { section: 'about' })"
-                ><Icon name="info" :size="17" />关于</a-menu-item
-              >
-              <a-menu-divider />
-              <a-menu-item @click="call('app:quit')"
-                ><Icon name="logout" :size="17" />退出</a-menu-item
-              >
+              <a-menu-item key="settings" @click="call('settings:open')">
+                <img :src="menuSettingsIcon" width="18" height="18" alt="" />设置
+              </a-menu-item>
+              <a-menu-item key="quit" @click="call('app:quit')">
+                <img :src="menuExitIcon" width="18" height="18" alt="" />退出
+              </a-menu-item>
             </a-menu></template
           >
         </a-dropdown>

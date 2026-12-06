@@ -36,6 +36,8 @@ jobs:
         run: npm ci
       - name: Prepare pinned backend
         run: npm run backend:prepare
+      - name: Lint project
+        run: npm run lint
       - name: Build application and license notices
         run: npm run build
       - name: Run release checks sequentially
@@ -45,10 +47,11 @@ jobs:
       - name: Verify package contents and create checksums
         run: npm run release:verify
       - name: Smoke-test packaged application
+        timeout-minutes: 2
         run: |
           Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
           $exe = Join-Path $PWD 'release/win-unpacked/BaiduPCS-Desktop.exe'
-          $process = Start-Process -FilePath $exe -ArgumentList '--smoke-test','--force-device-scale-factor=1.25' -WindowStyle Hidden -PassThru -Wait
+          $process = Start-Process -FilePath $exe -ArgumentList '--verify-package' -WindowStyle Hidden -PassThru -Wait
           if ($process.ExitCode -ne 0) { throw "Packaged smoke test failed: $($process.ExitCode)" }
       - name: Upload release assets
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

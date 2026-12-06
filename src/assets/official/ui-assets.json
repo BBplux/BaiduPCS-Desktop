@@ -4,6 +4,8 @@
   "controls/header-sort-default": "controls/header-sort-default.svg",
   "controls/header-sort-active": "controls/header-sort-active.svg",
   "controls/upload": "controls/upload.svg",
+  "controls/batch-share": "controls/batch-share.svg",
+  "controls/file-row-share": "controls/file-row-share.svg",
   "controls/download": "controls/download.svg",
   "controls/folder-plus": "controls/folder-plus.svg",
   "controls/pause": "controls/pause.svg",

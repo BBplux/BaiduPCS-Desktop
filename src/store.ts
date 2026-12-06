@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { ref, shallowRef, computed } from "vue";
-import { call, done } from "./api";
+import { ACTIVE_SPEED_STATUSES, call, done } from "./api";
 import type { User, Task, Settings, BackendStatus } from "./types";
 export const useDisk = defineStore("disk", () => {
   const user = ref<User | null>(null),
@@ -42,7 +42,7 @@ export const useDisk = defineStore("disk", () => {
     tasks.value.reduce(
       (sum, t) => {
         if (
-          ["downloading", "uploading"].includes(t.status) &&
+          ACTIVE_SPEED_STATUSES.includes(t.status) &&
           Number.isFinite(t.speed) &&
           t.speed > 0
         )
@@ -54,7 +54,7 @@ export const useDisk = defineStore("disk", () => {
   );
   async function refreshUser() {
     try {
-      user.value = await call<User>("auth:user");
+      user.value = await call("auth:user");
     } catch {
       user.value = null;
     }
@@ -62,7 +62,7 @@ export const useDisk = defineStore("disk", () => {
   async function refreshTasks() {
     if (!user.value) return;
     const revision = taskRevision;
-    const result = await call<Task[]>("tasks:list");
+    const result = await call("tasks:list");
     if (revision === taskRevision) tasks.value = result;
   }
   let taskRevision = 0;
@@ -71,7 +71,7 @@ export const useDisk = defineStore("disk", () => {
     tasks.value = value;
   }
   async function initialize() {
-    settings.value = await call<Settings>("settings:get");
+    settings.value = await call("settings:get");
     backend.value = await call("status");
     if (backend.value.state === "ready") {
       await refreshUser();

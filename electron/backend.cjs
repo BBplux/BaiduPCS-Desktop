@@ -12,6 +12,8 @@ const {
 const { transferError } = require("./transfer-errors.cjs");
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+const { readSharePage, normalizePage } = require("./share-records.cjs");
+
 class Backend extends EventEmitter {
   constructor({ executable, directory, downloads, safeStorage }) {
     super();
@@ -162,14 +164,33 @@ class Backend extends EventEmitter {
     const text = await res.text();
     if (!text) throw new Error(`请求失败 (${res.status})`);
     const data = JSON.parse(text);
-    if (!res.ok || (typeof data.code === "number" && data.code !== 0))
+    if (
+      !res.ok ||
+      (typeof data.code === "number" && data.code !== 0) ||
+      data.success === false
+    )
       throw new Error(
         transferError(
-          data.message || data.error?.message || `请求失败 (${res.status})`,
+          data.message ||
+            (typeof data.error === "string"
+              ? data.error
+              : data.error?.message) ||
+            `请求失败 (${res.status})`,
         ),
       );
     return data;
   }
+  async readSharePage(uid, page) {
+    return readSharePage(this.directory, uid, page);
+  }
+
+  async listShares(page) {
+    const { uid } = await this.request("/auth/user");
+    const raw = await this.readSharePage(uid, page);
+    if (String((await this.request("/auth/user")).uid) !== String(uid)) throw Error("账号已切换，请刷新分享列表");
+    return normalizePage(raw, page);
+  }
+
   async request(route, method = "GET", body) {
     if (this.state !== "ready")
       throw new Error(this.error || "后台正在启动，请稍候");

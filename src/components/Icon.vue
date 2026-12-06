@@ -30,6 +30,8 @@ const masked = new Set([
   "sort",
   "upload",
   "download",
+  "file-row-share",
+  "batch-share",
   "folder-plus",
   "pause",
   "play",

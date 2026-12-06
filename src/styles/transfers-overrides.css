@@ -1,0 +1,294 @@
+/* Transfer reference captured from official upload/download pages on 2026-11-05. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.transfer-page {
+  padding: 24px 44px;
+}
+.transfer-sidebar {
+  padding-top: 16px;
+}
+.transfer-sidebar button.active {
+  background: #f5f7fa;
+  color: #030b1a;
+  font-weight: 600;
+}
+.transfer-tabs {
+  border: 0;
+  gap: 32px;
+  margin-bottom: 20px;
+}
+.transfer-tabs button {
+  padding: 0 0 12px;
+  color: #030b1a;
+  font-size: 16px;
+}
+.transfer-tabs button.active {
+  color: #258aff;
+}
+.transfer-tabs button.active:after {
+  left: calc(50% - 10px);
+  right: auto;
+  width: 20px;
+  background: #258aff;
+  height: 4px;
+}
+.transfer-toolbar {
+  min-height: 36px;
+  padding: 0;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+.file-toolbar .ant-btn,
+.transfer-toolbar .ant-btn {
+  height: 36px;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-size: 14px;
+  gap: 6px;
+  box-shadow: none;
+}
+/* Official Button themes (module 4567), shared by file/transfer toolbars. */
+.file-toolbar .ant-btn-default,
+.transfer-toolbar .ant-btn-default {
+  color: #030b1a;
+  background: #fff;
+  border-color: #e8ebf2;
+  font-weight: 400;
+}
+.file-toolbar .ant-btn-default:not(:disabled):hover,
+.transfer-toolbar .ant-btn-default:not(:disabled):hover {
+  color: #030b1a;
+  border-color: #e8ebf2;
+  background: #f5f7fa;
+}
+.file-toolbar .ant-btn-default:not(:disabled):active,
+.transfer-toolbar .ant-btn-default:not(:disabled):active {
+  color: #030b1a;
+  border-color: #e8ebf2;
+  background: #f1f3f8;
+}
+.file-toolbar .ant-btn-primary,
+.transfer-toolbar .ant-btn-primary {
+  padding: 0 20px;
+  background: #258aff;
+  border-color: transparent;
+}
+.file-toolbar .ant-btn-primary:not(:disabled):hover,
+.transfer-toolbar .ant-btn-primary:not(:disabled):hover {
+  background: #469cff;
+}
+.file-toolbar .ant-btn-primary:not(:disabled):active,
+.transfer-toolbar .ant-btn-primary:not(:disabled):active {
+  background: #1c68bf;
+}
+.file-toolbar .ant-btn-primary:disabled,
+.transfer-toolbar .ant-btn-primary:disabled {
+  background: #a8d0ff;
+  color: #fff;
+  opacity: 1;
+}
+/* Keep the user's requested darker disabled labels. */
+.file-toolbar .ant-btn-default:disabled,
+.transfer-toolbar .ant-btn-default:disabled {
+  color: #8793a5;
+  border-color: #e5e9f0;
+  background: transparent;
+  opacity: 1;
+}
+.transfer-toolbar [data-action="remove-all"] {
+  min-width: 114px;
+}
+.transfer-toolbar .ant-btn svg {
+  flex-shrink: 0;
+}
+.transfer-page .empty-illustration {
+  background: none;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 8px;
+  color: #dce3ed;
+}
+.transfer-page .empty-state {
+  min-height: 180px;
+  padding: 20px 0 40px;
+}
+.transfer-page .empty-state h3 {
+  font-size: 14px;
+  color: #818999;
+}
+.task-list {
+  flex: 1;
+  min-height: 0;
+}
+.task-meta {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.task-error {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin: 2px 0 0;
+  line-height: 16px;
+}
+.task-table-header,
+.transfer-page .task-row {
+  display: grid;
+  grid-template-columns:
+    minmax(200px, 36%) minmax(90px, 20%) minmax(110px, 1fr)
+    120px;
+  gap: 0;
+  align-items: center;
+}
+.task-table-header {
+  height: 48px;
+  color: #818999;
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+.task-name-heading {
+  color: #495366;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  min-width: 0;
+}
+.task-loaded {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.task-time-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: right;
+  color: #909399;
+  background: none;
+  border: 0;
+  padding: 0 4px 0 0;
+  font-size: 12px;
+}
+.task-sort-arrow {
+  width: 16px;
+  height: 16px;
+}
+.task-sort-arrow.ascending {
+  transform: rotate(180deg);
+}
+.transfer-page .task-row {
+  position: relative;
+  height: 64px;
+  min-height: 64px;
+  padding: 8px 4px 8px 0;
+  border: 0;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.transfer-page .task-row.selected {
+  background: #f5f7fa;
+}
+.transfer-page .task-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 12px;
+}
+.transfer-page .task-info strong {
+  font-size: 14px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.task-file-icon {
+  display: flex;
+  flex-shrink: 0;
+}
+.task-checkbox {
+  opacity: 0;
+  flex-shrink: 0;
+}
+.task-row:hover .task-checkbox,
+.task-row:focus-within .task-checkbox,
+.task-row.selected .task-checkbox {
+  opacity: 1;
+}
+.task-progress-cell {
+  padding-right: 20px;
+  min-width: 0;
+}
+.task-progress-cell .ant-progress {
+  display: block;
+  margin: 2px 0 0;
+  line-height: 1;
+}
+.task-time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.transfer-page .task-actions {
+  position: static;
+  flex: 0 0 0;
+  width: 0;
+  min-width: 0;
+  gap: 4px;
+  justify-content: flex-start;
+  background: transparent;
+}
+.transfer-page .task-row:hover .task-actions,
+.transfer-page .task-row:focus-within .task-actions {
+  flex-basis: auto;
+  width: auto;
+  margin-left: auto;
+}
+.transfer-page .task-actions .ant-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.transfer-page .task-actions .ant-btn:not(:disabled):hover {
+  background: #e8ebf2;
+}
+.transfer-page .task-actions .ant-btn:not(:disabled):active {
+  background: #ccd4df;
+}
+.active-task-list .task-table-header,
+.transfer-page .active-task-list .task-row {
+  grid-template-columns: minmax(240px, 54%) minmax(140px, 20%) minmax(
+      160px,
+      1fr
+    );
+}
+.active-task-list .task-progress-cell {
+  padding-right: 0;
+}
+.task-speed {
+  color: #ed7b30;
+}
+.task-remaining {
+  line-height: 16px;
+  color: #818999;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.completed-download-list .task-table-header,
+.transfer-page .completed-download-list .task-row {
+  grid-template-columns: minmax(240px, 54%) minmax(140px, 20%) minmax(
+      120px,
+      1fr
+    );
+}

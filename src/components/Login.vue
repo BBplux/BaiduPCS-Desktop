@@ -63,7 +63,7 @@ async function generate() {
         if (epoch !== generation) return;
         if (result.status === "success") {
           stop();
-          store.user = result.user;
+          store.user = result.user ?? null;
           store.loginOpen = false;
           message.success("登录成功");
         } else if (result.status === "expired" || result.status === "failed") {

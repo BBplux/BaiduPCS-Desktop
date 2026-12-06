@@ -636,6 +636,86 @@
       "entry": "static/online_icon.ico",
       "transform": "Decode original 16x16 RGBA frame to PNG; no resizing",
       "sha256": "a324e5eb5232e9ad35ab98ab1bb8b9ecf4f3ce9391f7fca6db4cde62ec3b265a"
+    },
+    {
+      "destination": "src/assets/official/brand/about.png",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "cdcfe891c01d64528eb9e1aa165ef731b69ee610705f901379a07f8fa93ba379"
+    },
+    {
+      "destination": "src/assets/official/controls/batch-share.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "625be8ce76601edd671bb26572c1e54315bfe413509fad3618b2e676dcb56b43"
+    },
+    {
+      "destination": "src/assets/official/controls/content-loading.gif",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "c5c087ae2051000979657e5e2dcba829f2a0181d773af46c4a7be8a5655492c4"
+    },
+    {
+      "destination": "src/assets/official/controls/file-row-share.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "34d84cf1e3b0c039e861da3df9d345e4878663d96b593cf755a21d657074b4a5"
+    },
+    {
+      "destination": "src/assets/official/controls/main-menu-exit.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "da6e4d68a52e0e784b0d17c134e4df058b4e231782b2ecb74df02021156e8d43"
+    },
+    {
+      "destination": "src/assets/official/controls/nav-customize-hover.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "caef9138fed4559db65b03a5d4c6a53b494bcaa83f67251a0c4346bfd597dcc0"
+    },
+    {
+      "destination": "src/assets/official/controls/nav-customize-normal.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "8aba8cfa7e756afc27e60b2b559a683adaa68b887a8aed2c3dc195d7493c748e"
+    },
+    {
+      "destination": "src/assets/official/controls/nav-customize-pressed.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "3e047ffd63cf8c14dfe6e2a7a398c659a3e1a1e5fa133052c1037b1922f61e1e"
+    },
+    {
+      "destination": "src/assets/official/controls/share-eye-hidden.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "1a7ade4b70d26d2efe6d6f3573e41b2421942d249059ef225b74ebb45df19359"
+    },
+    {
+      "destination": "src/assets/official/controls/share-eye-visible.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "9de98cb0c1c4a14a7138035428f6b5b9eaecc10a42428f4859559198fe7f6ea9"
+    },
+    {
+      "destination": "src/assets/official/controls/share-row-cancel.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "434015c12f0cea4eb8c32de79c3cfea8a1873024512866068c310170de890431"
+    },
+    {
+      "destination": "src/assets/official/controls/share-row-copy.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "0039b16a4801e7ed3da93d2a2a30b2dfc768642f50662e79b9e457f8bd2ee0af"
+    },
+    {
+      "destination": "src/assets/official/controls/share-toolbar-cancel.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "a3dcbcacdec8f4aca85b9f4caca1e8bcb4e14b1eee8ef97bb42d89bd07bbc75c"
+    },
+    {
+      "destination": "src/assets/official/controls/share-toolbar-copy.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "f5be544f499d9ba15b7eb6319b45be806fd5a2c903eeaae4227c690d938f6f8e"
+    },
+    {
+      "destination": "src/assets/official/controls/share-toolbar-export.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "8a51de0bb0f3cfa9ce24f28ec1f43de88a0574a82c627715bf2a46a1239b92cb"
+    },
+    {
+      "destination": "src/assets/official/file-types/ic_folder.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "c929dc74e7da77e01be85d0a2e945550c4547c5e78dc37f39b808027cefa13ff"
     }
   ]
 }

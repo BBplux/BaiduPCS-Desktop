@@ -1,0 +1,230 @@
+.settings-page {
+  padding: 14px 40px 40px;
+  overflow: auto;
+  height: 100%;
+  max-width: 990px;
+}
+.settings-page > h1 {
+  margin-bottom: 28px;
+}
+.settings-section {
+  margin-bottom: 25px;
+}
+.settings-section h2 {
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #edf0f6;
+  padding-bottom: 13px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 70px;
+  border-bottom: 1px solid #f5f6f9;
+  padding: 13px 0;
+}
+.setting-row strong {
+  font-weight: 400;
+}
+.setting-row p {
+  font-size: 11px;
+  color: #9aa4b5;
+  margin-top: 6px;
+}
+.setting-row .ant-select {
+  min-width: 215px;
+}
+.path-label {
+  overflow-wrap: anywhere;
+}
+.about p {
+  font-size: 12px;
+  line-height: 2;
+  color: #99a2b3;
+  margin-top: 8px;
+}
+.login-modal .ant-modal-content {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.login-layout {
+  display: flex;
+  min-height: 420px;
+}
+.login-art {
+  width: 268px;
+  flex-shrink: 0;
+  padding: 43px 32px;
+  background: linear-gradient(145deg, #eaf6ff, #d7eaff);
+  position: relative;
+  overflow: hidden;
+}
+.login-art h2 {
+  font-size: 24px;
+  line-height: 1.65;
+  color: #3b79c5;
+  font-weight: 500;
+  position: relative;
+  z-index: 1;
+}
+.login-art p {
+  color: #83a8d2;
+  letter-spacing: 3px;
+  font-size: 12px;
+  margin-top: 13px;
+}
+.login-cloud {
+  position: absolute;
+  top: 245px;
+  left: 35px;
+  color: #89baf0;
+  transform: rotate(-8deg);
+}
+.login-cloud svg {
+  fill: #f4faff;
+  stroke-width: 1;
+}
+.art-folder {
+  position: absolute;
+  bottom: 17px;
+  right: 17px;
+  color: #64a7ed;
+  transform: rotate(12deg);
+}
+.art-folder svg {
+  fill: #aed6ff;
+  stroke-width: 1;
+}
+.login-form {
+  flex: 1;
+  padding: 35px 29px 22px;
+  min-width: 0;
+}
+.login-form h2 {
+  font-size: 21px;
+  font-weight: 500;
+  margin-bottom: 17px;
+}
+.login-form .ant-tabs-nav-list {
+  width: 100%;
+  justify-content: space-between;
+}
+.login-form .ant-tabs-tab + .ant-tabs-tab {
+  margin-left: 15px;
+}
+.login-description {
+  font-size: 12px;
+  color: #9ca6b7;
+  line-height: 1.8;
+  margin-top: 8px;
+}
+.official-login-icon {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f0f7ff;
+  color: #9ac8f2;
+  margin: 22px auto;
+}
+.login-footnote {
+  text-align: center;
+  color: #b2bac7;
+  font-size: 10px;
+  margin-top: 23px;
+}
+.cookie-submit {
+  margin-top: 15px;
+}
+.qr-box {
+  width: 170px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px auto;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  background: white;
+  padding: 8px;
+}
+.qr-box img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.login-form .hint {
+  text-align: center;
+  font-size: 11px;
+}
+.floating-panel {
+  -webkit-app-region: no-drag;
+  user-select: none;
+  touch-action: none;
+  cursor: default;
+  margin: 5px;
+  background: #fffffff5;
+  border: 1px solid #d8e4f4;
+  border-radius: 13px;
+  box-shadow: 0 2px 9px #4d76a52e;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: #5d7190;
+}
+.floating-panel.drag {
+  border: 2px dashed #4a9ff5;
+  background: #eaf5ff;
+}
+.floating-grip {
+  -webkit-app-region: no-drag;
+  width: 55px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #289dff;
+  flex-shrink: 0;
+}
+.floating-speeds {
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  padding: 3px 12px 3px 0;
+  width: 132px;
+  min-height: 46px;
+}
+.floating-speeds i {
+  font-style: normal;
+  color: #389cff;
+  display: inline-block;
+  width: 17px;
+}
+.floating-speeds small {
+  font-size: 10px;
+  line-height: 1.5;
+  overflow: hidden;
+  max-height: 40px;
+}
+.floating-close {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  color: #b0bdcf;
+}
+.floating-close:hover {
+  color: #6489b7;
+}

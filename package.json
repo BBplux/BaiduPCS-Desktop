@@ -1,7 +1,7 @@
 {
   "name": "baidupcs-desktop",
   "productName": "网盘桌面",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -19,6 +19,7 @@
     "licenses:generate": "node scripts/generate-third-party-notices.mjs",
     "prebuild": "npm run licenses:generate",
     "build": "vue-tsc --noEmit && vite build",
+    "lint": "eslint .",
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
     "test:desktop": "node scripts/smoke.mjs",
@@ -34,7 +35,8 @@
     "format": "prettier --write src electron scripts tests *.json *.ts *.html docs/*.md README.md THIRD_PARTY_NOTICES.md",
     "test:ui-style": "node scripts/run-electron-check.mjs . --ui-style-test",
     "test:breadcrumb": "node scripts/run-electron-check.mjs . --breadcrumb-test",
-    "test:file-delete": "node scripts/run-electron-check.mjs . --file-delete-test"
+    "test:file-delete": "node scripts/run-electron-check.mjs . --file-delete-test",
+    "test:shares-transfer": "node scripts/run-electron-check.mjs . --shares-transfer-test"
   },
   "dependencies": {
     "@ant-design/icons-vue": "7.0.1",
@@ -45,12 +47,18 @@
   },
   "devDependencies": {
     "@babel/parser": "7.29.12",
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-vue": "6.0.10",
     "electron": "45.2.1",
     "electron-builder": "26.18.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
     "prettier": "3.9.10",
     "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
     "vite": "8.3.5",
+    "vue-eslint-parser": "^10.5.1",
     "vue-tsc": "3.3.14"
   },
   "build": {
@@ -63,6 +71,7 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
+      "!electron/checks/**/*",
       "package.json",
       "LICENSE",
       "NOTICE",

@@ -175,7 +175,7 @@ exports.run = async ({
       reads++;
       return structuredClone(tasks);
     };
-    backend.taskAction = async (t, action) => {
+    backend.taskAction = async (t, _action) => {
       actions++;
       if (t.id === "500") throw Error("isolated failure");
     };

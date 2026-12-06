@@ -1,4 +1,5 @@
 const { URL } = require("node:url");
+const { finishedStatuses } = require("./transfer-constants.json");
 function isOfficialLoginUrl(value) {
   try {
     const u = new URL(value);
@@ -39,6 +40,7 @@ function validateName(name) {
     !name ||
     name.length > 255 ||
     name !== name.trim() ||
+    // eslint-disable-next-line no-control-regex
     /[\\/:*?"<>|\x00-\x1f\x7f]/.test(name) ||
     /[. ]$/.test(name) ||
     /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(name)
@@ -59,10 +61,7 @@ function remotePath(value) {
 function joinRemote(parent, name) {
   return `${remotePath(parent).replace(/\/$/, "")}/${validateName(name)}`;
 }
-const finished = (task) =>
-  ["completed", "rapid_upload_success", "skipped", "cancelled"].includes(
-    task.status,
-  );
+const finished = (task) => finishedStatuses.includes(task.status);
 module.exports = {
   isOfficialLoginUrl,
   cookieHeader,

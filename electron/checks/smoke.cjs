@@ -184,7 +184,9 @@ exports.run = async ({
     );
     await delay(100);
     assert.ok(
-      (await settingsJS("document.body.innerText")).includes("第三方客户端"),
+      (await settingsJS("document.body.innerText")).includes(
+        `版本：${app.getVersion()}`,
+      ),
     );
     await settingsJS("document.querySelector('[title=\"关闭设置\"]').click()");
     await delay(100);
@@ -263,6 +265,7 @@ exports.run = async ({
       mainWindow.webContents.getLastWebPreferences().contextIsolation,
       true,
     );
+    await dispatch("settings:save", { closeToTray: true });
     mainWindow.close();
     assert.equal(mainWindow.isDestroyed(), false);
     assert.equal(mainWindow.isVisible(), false, "Close hides main window");

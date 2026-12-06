@@ -11,7 +11,7 @@ async function capture(window, file) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   await fs.writeFile(file, (await window.webContents.capturePage()).toPNG());
 }
-exports.files = async ({ mainWindow: window, output, sortRequests }) => {
+exports.files = async ({ mainWindow: window, output }) => {
   const js = (code) => window.webContents.executeJavaScript(code);
   const original = window.getBounds();
   window.focus();
@@ -91,16 +91,16 @@ exports.files = async ({ mainWindow: window, output, sortRequests }) => {
       "[...document.querySelectorAll('.file-sort-dropdown .ant-dropdown-menu-item')].find(e=>e.textContent.includes('倒序')).click()",
     );
     await delay(250);
-    assert.deepEqual(sortRequests.at(-1), ["name", "true"]);
+    assert.equal(await js("document.querySelector('.file-table .name-cell').getAttribute('aria-sort')"), "descending");
     await js("document.querySelector('[title=排序]').click()");
     await delay(250);
     await js(
       "[...document.querySelectorAll('.file-sort-dropdown .ant-dropdown-menu-item')].find(e=>e.textContent.includes('按文件大小')).click()",
     );
     await delay(250);
-    assert.deepEqual(
-      sortRequests.at(-1),
-      ["size", "true"],
+    assert.equal(
+      await js("document.querySelector('.file-table .size-cell').getAttribute('aria-sort')"),
+      "descending",
       "Changing the sort field preserves its direction",
     );
     await js("document.querySelector('[title=网格视图]').click()");

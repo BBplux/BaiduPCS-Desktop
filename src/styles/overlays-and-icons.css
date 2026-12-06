@@ -1,0 +1,573 @@
+/* Window layout checked against available client references. */
+.main-menu.ant-dropdown .ant-dropdown-menu {
+  width: 176px;
+  padding: 4px;
+  border-radius: 8px;
+}
+.main-menu.ant-dropdown .ant-dropdown-menu-item {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 4px;
+}
+.main-menu.ant-dropdown .ant-dropdown-menu-item:hover,
+.main-menu.ant-dropdown .ant-dropdown-menu-item-active {
+  background: #f0f3f8;
+}
+.main-menu .ant-dropdown-menu-title-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #030b1a;
+}
+.file-name-content {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: 24px;
+}
+.file-name-content .file-name {
+  min-width: 0;
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+.file-hover-actions {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.file-table tr:hover .file-hover-actions,
+.file-table tr:focus-within .file-hover-actions {
+  display: flex;
+}
+.file-hover-actions button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #303b4d;
+  display: grid;
+  place-items: center;
+}
+.file-hover-actions button:hover {
+  background: #e8ebf1;
+  color: #258aff;
+}
+.file-table tbody .check-cell .ant-checkbox-wrapper {
+  opacity: 0;
+}
+.file-table tbody tr:hover .check-cell .ant-checkbox-wrapper,
+.file-table tbody tr:focus-within .check-cell .ant-checkbox-wrapper,
+.file-table:has(tr.selected) tbody .check-cell .ant-checkbox-wrapper {
+  opacity: 1;
+}
+.file-context-menu {
+  position: fixed;
+  z-index: 1100;
+  width: 176px;
+  padding: 6px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 24px #15203324;
+  color: #25262b;
+}
+.file-context-menu button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0 10px;
+  height: 36px;
+  font-size: 14px;
+}
+.file-context-menu button:hover,
+.file-context-menu button:focus-visible {
+  background: #f5f7fa;
+  outline: none;
+}
+.context-separator {
+  height: 1px;
+  background: #eceef3;
+  margin: 5px 8px;
+}
+.preferences-window {
+  height: 100vh;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-rows: 58px minmax(0, 1fr);
+  color: #25262b;
+}
+.preferences-caption {
+  grid-row: 1;
+  z-index: 1;
+  user-select: none;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding: 20px 20px 10px 22px;
+  align-items: flex-start;
+  -webkit-app-region: drag;
+}
+.preferences-caption h1 {
+  pointer-events: auto;
+  line-height: 28px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 550;
+  color: #030b1a;
+}
+.preferences-caption button {
+  pointer-events: auto;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: #566278;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  -webkit-app-region: no-drag;
+  border-radius: 4px;
+}
+.preferences-caption button:hover {
+  background: transparent;
+  color: #030b1a;
+}
+.preferences-nav {
+  grid-row: 2;
+  grid-column: 1;
+  padding: 0 12px;
+}
+.preferences-nav button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #030b1a;
+  font-size: 14px;
+  margin-bottom: 4px;
+  padding: 0 12px;
+}
+.preferences-nav button:hover,
+.preferences-nav button.active {
+  background: #f5f7fa;
+}
+.preferences-nav button.active {
+  font-weight: 600;
+}
+.preferences-content {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  padding: 0 20px 20px 64px;
+  /* Leave the top strip outside the native no-drag rectangle. */
+  margin-top: 40px;
+  overflow: auto;
+  -webkit-app-region: no-drag;
+}
+.preferences-content h2 {
+  margin: 0 0 16px;
+  line-height: 26px;
+  font-size: 16px;
+  font-weight: 550;
+  color: #030b1a;
+}
+.preferences-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.preferences-content .ant-checkbox-wrapper {
+  font-size: 14px;
+  color: #25262b;
+  margin-inline-start: 0;
+}
+.preferences-group {
+  margin-bottom: 24px;
+}
+.preferences-group h3 {
+  font-size: 12px;
+  line-height: 16px;
+  color: #818999;
+  margin: 0 0 8px;
+  font-weight: 400;
+}
+.preferences-field {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.preferences-field label {
+  flex: 0 0 108px;
+  font-size: 14px;
+}
+.preferences-field .ant-select {
+  min-width: 210px;
+}
+.preferences-field .ant-input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-color: #e8ebf2;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 30px;
+}
+.preferences-field.path-field label {
+  flex-basis: 112px;
+}
+.preferences-field.path-field .ant-input {
+  width: 369px;
+  flex: 0 1 369px;
+}
+.preferences-field.path-field .ant-btn {
+  flex: 0 0 84px;
+  padding: 0;
+}
+.preferences-field .ant-btn {
+  height: 32px;
+  padding: 0 24px;
+  color: #25262b;
+}
+.preferences-help {
+  font-size: 12px;
+  color: #818999;
+  margin: 10px 0 0 24px;
+}
+.preferences-content.about-content {
+  display: flex;
+  flex-direction: column;
+  padding-inline: 0;
+}
+.about-content > h2 { margin-left: 64px; }
+.preferences-about {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #030b1a;
+}
+.preferences-about img { margin-bottom: 18px; }
+.preferences-about h3, .preferences-about p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+}
+.preferences-about p { margin-top: 4px; }
+@media (max-width: 800px) {
+  .about-content > h2 { margin-left: 32px; }
+  .preferences-content {
+    padding-left: 32px;
+    padding-right: 24px;
+  }
+  .preferences-field label {
+    flex-basis: 72px;
+  }
+}
+.login-modal .ant-modal-content {
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.login-panel {
+  min-height: 514px;
+  padding: 62px 84px 24px;
+  color: #030b1a;
+}
+.login-panel h2 {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 37px;
+  margin: 0 0 24px;
+}
+.login-method-content {
+  min-height: 260px;
+}
+.official-login-intro {
+  text-align: center;
+  padding: 10px 0 26px;
+  color: #818999;
+}
+.official-login-intro > .ui-icon {
+  color: #495366;
+  margin-bottom: 10px;
+}
+.official-login-intro p {
+  color: #25262b;
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.official-login-intro span {
+  font-size: 12px;
+}
+.login-panel .ant-btn-primary {
+  height: 50px;
+  font-size: 16px;
+  box-shadow: none;
+  border-radius: 8px;
+}
+.login-panel .hint {
+  text-align: center;
+  font-size: 12px;
+  color: #818999;
+  margin: 12px 0;
+}
+.login-panel .login-description {
+  margin: 0 0 12px;
+}
+.login-panel .cookie-submit {
+  margin-top: 16px;
+}
+.login-methods {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.login-methods button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 6px;
+  background: #f6f7f9;
+  color: #495366;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.login-methods button.active,
+.login-methods button:hover {
+  color: #0095ff;
+  background: #eff7ff;
+}
+.login-panel .login-footnote {
+  position: static;
+  text-align: center;
+  color: #818999;
+  font-size: 12px;
+  margin: 14px 0 0;
+}
+.scan-instruction {
+  text-align: center;
+  color: #818999;
+  margin: 0 0 18px;
+}
+.scan-instruction span {
+  color: #0095ff;
+}
+.login-panel .qr-box {
+  width: 154px;
+  height: 154px;
+  margin: 0 auto;
+  padding: 8px;
+  border: 1px solid #e5e9f0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+}
+.login-panel .qr-box img {
+  width: 136px;
+  height: 136px;
+}
+
+.ui-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  object-fit: contain;
+}
+.file-artwork {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* Official 80px canvases include padding: keep the visible artwork at the requested size. */
+.file-artwork img {
+  width: 150%;
+  height: 150%;
+  max-width: none;
+  flex-shrink: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+.official-image {
+  background: var(--official-normal) no-repeat center / contain;
+}
+button:hover:not(:disabled) .official-image,
+a:hover .official-image {
+  background-image: var(--official-hover);
+}
+button:active:not(:disabled) .official-image,
+a:active .official-image {
+  background-image: var(--official-pressed);
+}
+button:disabled .official-image {
+  background-image: var(--official-disabled);
+}
+#header-search .icon-button:disabled {
+  opacity: 1;
+}
+.rail-item.router-link-active .official-image {
+  background-image: var(--official-selected);
+}
+.official-mask {
+  background-color: currentColor;
+  mask: var(--official-normal) no-repeat center / contain;
+}
+.task-actions .official-mask {
+  color: #000;
+}
+.task-actions button:disabled .official-mask {
+  color: inherit;
+}
+@font-face {
+  font-family: official-union-icons;
+  src: url("../assets/official/union-design-icons.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+.official-font {
+  font-family: official-union-icons !important;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Personal file-delete dialog: 3454 → 3169/3171 and Union Design 1067. */
+.file-delete-modal .ant-modal-content {
+  padding: 0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.file-delete-modal .ant-modal-header {
+  height: 48px;
+  margin: 0;
+  padding: 16px 20px 12px;
+  border: 0;
+  border-radius: 12px 12px 0 0;
+}
+.file-delete-title {
+  display: flex;
+  align-items: center;
+  color: #030b1a;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.file-delete-title img {
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+}
+.file-delete-modal .ant-modal-close {
+  top: 16px;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+  color: #566278;
+  background: transparent;
+}
+.file-delete-modal .ant-modal-close:hover {
+  color: #030b1a;
+  background: transparent;
+}
+.file-delete-modal .ant-modal-close-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+.file-delete-modal .ant-modal-body {
+  padding: 0 20px 20px;
+}
+.file-delete-message {
+  padding-top: 8px;
+  margin: 0 0 24px;
+  color: #030b1a;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+}
+.file-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.file-delete-actions .ant-btn {
+  width: 88px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 1;
+}
+.file-delete-actions .file-delete-cancel {
+  border-color: #e8ebf2;
+  color: #030b1a;
+  background: #f5f7fa;
+}
+.file-delete-actions .file-delete-cancel:not(:disabled):hover {
+  border-color: #e8ebf2;
+  color: #030b1a;
+  background: #f5f7fa;
+}
+.file-delete-actions .file-delete-cancel:not(:disabled):active {
+  background: #f1f3f8;
+}
+.file-delete-actions .file-delete-cancel:disabled {
+  color: #8793a5;
+}
+.file-delete-actions .file-delete-confirm {
+  color: #fff;
+  border-color: #258aff;
+  background: #258aff;
+}
+.file-delete-actions .file-delete-confirm:not(:disabled):hover {
+  border-color: #469cff;
+  background: #469cff;
+}
+.file-delete-actions .file-delete-confirm:not(:disabled):active {
+  border-color: #1c68bf;
+  background: #1c68bf;
+}
+
+.share-cancel-modal .file-delete-message {
+  text-align: left;
+  color: #566278;
+  line-height: 20px;
+}
+.share-cancel-modal .file-delete-actions .ant-btn { height: 36px; }
+.share-cancel-modal .file-delete-cancel { background: #fff; }

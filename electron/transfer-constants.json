@@ -1,0 +1,11 @@
+{
+  "finishedStatuses": [
+    "completed",
+    "rapid_upload_success",
+    "skipped",
+    "cancelled"
+  ],
+  "activeSpeedStatuses": ["downloading", "uploading"],
+  "downloadConflicts": ["auto_rename", "skip", "overwrite"],
+  "uploadConflicts": ["auto_rename", "smart_dedup", "overwrite"]
+}

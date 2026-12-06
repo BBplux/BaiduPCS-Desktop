@@ -79,3 +79,24 @@
 `FileDeleteDialog.vue` 替换此处原有Windows原生确认框，打开时冻结所选路径，确认后才调用删除IPC；取消、关闭和Esc均不删除，点击背景保留弹窗。提交中防止重复确认，失败后保留弹窗允许重试。主进程仍校验路径数量和禁止删除根目录。
 
 定向验证：构建及 `npm run test:file-delete -- --force-device-scale-factor=1.25` 通过。仅用隔离模拟文件，在后端删除请求边界拦截并模拟成功/失败，覆盖几何、按钮、取消、关闭、Esc、背景、重复提交和失败重试，没有删除真实文件。已核对 `artifacts/file-delete-dialog.png`（125%缩放下450×195像素）；结果在 `artifacts/file-delete-dialog-result.json`。未运行全量测试。
+
+“我的分享”列表：对照最新版 Windows 客户端的个人分享页，文件夹使用蓝色 `ic_folder.svg`，按 36px 画布保留图内留白；其他文件视图继续使用原有配色。分享时间表头复用 `header-sort-active.svg`。更新时核对个人分享页，不以协作空间列表为参照。
+
+“我的分享”选中工具栏：`share-toolbar-{copy,cancel,export}.svg` 来自客户端分享工具栏图标，对照最新版 Windows 个人分享页的单选及多选状态核对，按 16px 显示。批量复制与单条复制使用同一图标。
+
+分享记录行内的复制和取消按钮使用 `share-row-{copy,cancel}.svg`。对照个人分享页悬停态，沿用分享工具栏的图形轮廓，改为行内深色，移除取消图标的外围白边；16px 图像独立于按钮文字行高。
+
+个人分享页提取码旁的闭眼睫毛和睁眼瞳孔，依据最新版个人分享列表的显示、隐藏状态重绘为 `share-eye-hidden.svg` 和 `share-eye-visible.svg`，表头与行内共用。有效期菜单复用 `sort-check.svg` 表示当前选项。
+
+“全部”列表的行内和右上角分享按钮共用 `controls/file-row-share.svg`：对照最新版 Windows 客户端的行悬停及选中状态核对三节点轮廓，使用匹配的矢量资源，以 16px 单色遮罩渲染。更新时核对下载按钮左侧的三节点图标，网格卡片不使用此资源。
+
+“全部”的选中工具栏与列表行共用现有的 `more` 三点图标。对照最新版客户端，选区非空时才显示工具栏三点；按钮菜单与文件右键菜单分别排列命令。
+选中多项时，工具栏在普通分享右侧显示独立的批量分享按钮，使用最新版客户端对应的 `controls/batch-share.svg`。
+
+文件导航末尾的自定义按钮使用最新版对应的 `controls/nav-customize-{normal,hover,pressed}.svg`，画布为 24px。分类和功能之间的分隔线高 14px，选中标签下方的指示线固定为 20 × 4px。
+
+“我的分享”整页加载使用最新版的蓝色渐变圆环动图 `controls/content-loading.gif`，以 32px 画布居中显示在导航下方；追加分页时保留列表。
+
+主窗口右上角菜单只保留设置、退出。设置复用最新版菜单的 `controls/settings.png`；退出使用对应的 `exitGroup` 字形轮廓 `controls/main-menu-exit.svg`。
+
+设置「关于」正文使用最新版对应的 `brand/about.png`，以 68px 居中显示，和侧栏「关于」分类图标区分。

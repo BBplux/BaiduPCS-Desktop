@@ -36,9 +36,9 @@ function check({
       },
     });
   } finally {
-    if (!path.resolve(root).startsWith(path.resolve(os.tmpdir()) + path.sep))
-      throw Error("Unexpected fixture path");
-    fs.rmSync(root, { recursive: true, force: true });
+    if (path.resolve(root).startsWith(path.resolve(os.tmpdir()) + path.sep)) {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   }
 }
 test("release accepts matching stable and prerelease tags", () => {

@@ -212,8 +212,8 @@ exports.run = async ({ mainWindow, backend, output }) => {
     );
     assert.equal(
       requests,
-      requestCount + 1,
-      "Sorting still works after dragging",
+      requestCount,
+      "Sorting a loaded directory after dragging does not refetch it",
     );
     mainWindow.setSize(1000, 640);
     await new Promise((r) => setTimeout(r, 180));

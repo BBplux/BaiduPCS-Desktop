@@ -1,6 +1,6 @@
 {
-  "version": "v2.4.1",
-  "source": "https://github.com/komorebiCarry/BaiduPCS-Rust/releases/tag/v2.4.1",
-  "archiveSha256": "5becb4fc1552f3d696724cd5daf6bb81cfbc6a0999c6da6fe13b75a5830fbb41",
+  "version": "v2.4.2",
+  "source": "https://github.com/komorebiCarry/BaiduPCS-Rust/releases/tag/v2.4.2",
+  "archiveSha256": "6d6f102cd0a1c65d89dbba4a55d42322bcab2154e393761164bc49bf4bbf1f68",
   "verifiedAgainstReleaseDigest": true
 }
