@@ -363,21 +363,25 @@ function createDispatcher({
         });
       }
       case "subscriptions:enable":
+        if (!p.id) throw new Error("订阅 ID 无效");
         return backend.request(
           `/share-sync/subscriptions/${encodeURIComponent(String(p.id))}/enable`,
           "POST",
         );
       case "subscriptions:disable":
+        if (!p.id) throw new Error("订阅 ID 无效");
         return backend.request(
           `/share-sync/subscriptions/${encodeURIComponent(String(p.id))}/disable`,
           "POST",
         );
       case "subscriptions:trigger":
+        if (!p.id) throw new Error("订阅 ID 无效");
         return backend.request(
           `/share-sync/subscriptions/${encodeURIComponent(String(p.id))}/trigger`,
           "POST",
         );
       case "subscriptions:delete":
+        if (!p.id) throw new Error("订阅 ID 无效");
         return backend.request(
           `/share-sync/subscriptions/${encodeURIComponent(String(p.id))}`,
           "DELETE",

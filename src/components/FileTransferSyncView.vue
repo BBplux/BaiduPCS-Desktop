@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { message } from "ant-design-vue";
-import { bytes, call } from "../api";
-import type {
-  SharedFileItem,
-  ShareSubscriptionItem,
-  ShareTransferTask,
-} from "../types";
-import warningIcon from "../assets/official/controls/delete-warning.svg";
-import headerSortDefault from "../assets/official/controls/header-sort-default.svg";
-import headerSortActive from "../assets/official/controls/header-sort-active.svg";
+import { call } from "../api";
+import { copyText } from "../utils/clipboard";
+import type { ShareSubscriptionItem, ShareTransferTask } from "../types";
 import Icon from "./Icon.vue";
-import FileIcon from "./FileIcon.vue";
 import EmptyIllustration from "./EmptyIllustration.vue";
 import FileContextMenu from "./FileContextMenu.vue";
+import ConfirmDialog from "./ConfirmDialog.vue";
+import TransferRecordTable from "./TransferRecordTable.vue";
+import SubscriptionTable from "./SubscriptionTable.vue";
+import TransferCreateModal from "./TransferCreateModal.vue";
+import SubscriptionCreateModal from "./SubscriptionCreateModal.vue";
 
 const props = defineProps<{
   loggedIn: boolean;
@@ -22,36 +20,18 @@ const props = defineProps<{
 const subTab = ref<"transfer" | "subscription">("transfer");
 const transferSortDesc = ref(true);
 
-// --- 转存记录 ---
 const transferModalOpen = ref(false);
-const shareUrl = ref("");
-const sharePwd = ref("");
-const savePath = ref("/");
-const previewing = ref(false);
-const transferring = ref(false);
-const previewFiles = ref<SharedFileItem[]>([]);
-const selectedFsIds = ref<number[]>([]);
 const transferTasks = ref<ShareTransferTask[]>([]);
 const selectedTransferIds = ref<string[]>([]);
 const loadingTransfers = ref(false);
 const transferError = ref("");
 
-// --- 订阅管理 ---
+const subModalOpen = ref(false);
 const subscriptions = ref<ShareSubscriptionItem[]>([]);
 const selectedSubIds = ref<string[]>([]);
 const loadingSubs = ref(false);
 const subsError = ref("");
-const subModalOpen = ref(false);
-const savingSub = ref(false);
-const subForm = ref({
-  name: "",
-  share_url: "",
-  password: "",
-  remote_path: "/",
-  interval_secs: 3600,
-});
 
-// --- 删除确认框 ---
 const deleteConfirm = ref<{
   kind: "transfer" | "subscription";
   ids: string[];
@@ -61,7 +41,6 @@ const deleteConfirm = ref<{
 } | null>(null);
 const deleting = ref(false);
 
-// --- 右键菜单 ---
 let menuGeneration = 0;
 const context = ref<{
   x: number;
@@ -69,13 +48,6 @@ const context = ref<{
   key: number;
   kind: "transfer" | "subscription";
 } | null>(null);
-
-const intervalOptions = [
-  { value: 900, label: "15分钟" },
-  { value: 3600, label: "1小时" },
-  { value: 21600, label: "6小时" },
-  { value: 86400, label: "每天" },
-];
 
 const activeTransferStatuses = new Set([
   "queued",
@@ -86,80 +58,6 @@ const activeTransferStatuses = new Set([
   "downloading",
   "cleaning",
 ]);
-
-const transferStatusLabels: Record<string, string> = {
-  queued: "排队中",
-  pending: "等待中",
-  checking: "解析中",
-  checking_share: "检查分享信息",
-  transferring: "转存中",
-  transferred: "已转存",
-  downloading: "下载中",
-  cleaning: "清理临时文件",
-  completed: "已完成",
-  transfer_failed: "转存失败",
-  download_failed: "下载失败",
-  failed: "转存失败",
-  cancelled: "已取消",
-};
-
-function isActiveTransfer(status: string) {
-  return activeTransferStatuses.has(status);
-}
-
-function isFailedTransfer(status: string) {
-  return ["failed", "transfer_failed", "download_failed"].includes(status);
-}
-
-function formatDateTime(ts: number) {
-  if (!ts) return "-";
-  const ms = ts > 1e12 ? ts : ts * 1000;
-  const d = new Date(ms);
-  if (Number.isNaN(d.getTime())) return "-";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function formatInterval(secs?: number) {
-  if (!secs) return "每1小时";
-  if (secs < 3600) return `每${Math.max(1, Math.round(secs / 60))}分钟`;
-  if (secs < 86400) return `每${Math.round(secs / 3600)}小时`;
-  return secs === 86400 ? "每天" : `每${Math.round(secs / 86400)}天`;
-}
-
-function parseShareText(raw: string) {
-  const urlMatch = raw.match(/https?:\/\/[^\s]+/i);
-  const pwdMatch =
-    raw.match(/(?:提取码|密码|pwd)\s*[:：=]?\s*([a-zA-Z0-9]{4})\b/i) ||
-    raw.match(/[?&]pwd=([a-zA-Z0-9]{4})\b/i);
-  return {
-    url: urlMatch ? urlMatch[0] : raw.trim(),
-    pwd: pwdMatch ? pwdMatch[1] : "",
-  };
-}
-
-function handleTransferUrlInput(value: string) {
-  const parsed = parseShareText(value);
-  shareUrl.value = parsed.url;
-  if (parsed.pwd && !sharePwd.value.trim()) {
-    sharePwd.value = parsed.pwd;
-  }
-}
-
-function handleSubUrlInput(value: string) {
-  const parsed = parseShareText(value);
-  subForm.value.share_url = parsed.url;
-  if (parsed.pwd && !subForm.value.password.trim()) {
-    subForm.value.password = parsed.pwd;
-  }
-}
-
-function guessIsFolder(name?: string | null) {
-  if (!name) return true;
-  const trimmed = name.trim();
-  if (!trimmed || /^https?:\/\//i.test(trimmed)) return true;
-  return !/\.[a-zA-Z0-9]{1,8}$/.test(trimmed);
-}
 
 const sortedTransfers = computed(() => {
   const list = [...transferTasks.value];
@@ -244,12 +142,7 @@ function showSubContext(event: MouseEvent, item: ShareSubscriptionItem) {
 }
 
 async function copyUrl(url: string) {
-  try {
-    await navigator.clipboard.writeText(url);
-    message.success("已复制分享链接");
-  } catch (e) {
-    message.error((e as Error).message);
-  }
+  await copyText(url, "已复制分享链接");
 }
 
 const contextMenuItems = computed(() => {
@@ -261,7 +154,7 @@ const contextMenuItems = computed(() => {
       [];
     if (chosen.length === 1) {
       const target = chosen[0]!;
-      if (isActiveTransfer(target.status)) {
+      if (activeTransferStatuses.has(target.status)) {
         items.push({
           label: "取消转存",
           action: () => cancelTransfer(target),
@@ -341,79 +234,6 @@ async function loadTransfers() {
   }
 }
 
-function openCreateTransfer() {
-  shareUrl.value = "";
-  sharePwd.value = "";
-  savePath.value = "/";
-  previewFiles.value = [];
-  selectedFsIds.value = [];
-  transferModalOpen.value = true;
-}
-
-async function previewShare() {
-  if (!shareUrl.value.trim()) {
-    message.warning("请输入分享链接");
-    return;
-  }
-  previewing.value = true;
-  try {
-    const data = await call("transfers:preview", {
-      share_url: shareUrl.value.trim(),
-      password: sharePwd.value.trim() || undefined,
-    });
-    previewFiles.value = Array.isArray(data?.files) ? data.files : [];
-    selectedFsIds.value = previewFiles.value.map((f) => f.fs_id);
-    if (!previewFiles.value.length) message.info("该分享链接下没有可预览文件");
-  } catch (e) {
-    message.error((e as Error).message);
-  } finally {
-    previewing.value = false;
-  }
-}
-
-function togglePreviewFile(id: number) {
-  selectedFsIds.value = selectedFsIds.value.includes(id)
-    ? selectedFsIds.value.filter((x) => x !== id)
-    : [...selectedFsIds.value, id];
-}
-
-async function startTransfer() {
-  if (!shareUrl.value.trim()) {
-    message.warning("请输入分享链接");
-    return;
-  }
-  if (previewFiles.value.length && !selectedFsIds.value.length) {
-    message.warning("请至少选择一个要转存的文件");
-    return;
-  }
-  transferring.value = true;
-  try {
-    const res = await call("transfers:create", {
-      share_url: shareUrl.value.trim(),
-      password: sharePwd.value.trim() || undefined,
-      save_path: savePath.value.trim() || "/",
-      selected_fs_ids: previewFiles.value.length
-        ? [...selectedFsIds.value]
-        : undefined,
-    });
-    if (res.need_password) {
-      message.warning("该分享需要提取码，请填写后重试");
-      return;
-    }
-    message.success("已创建转存任务");
-    transferModalOpen.value = false;
-    shareUrl.value = "";
-    sharePwd.value = "";
-    previewFiles.value = [];
-    selectedFsIds.value = [];
-    await loadTransfers();
-  } catch (e) {
-    message.error((e as Error).message);
-  } finally {
-    transferring.value = false;
-  }
-}
-
 async function cancelTransfer(task: ShareTransferTask) {
   try {
     await call("transfers:cancel", { id: task.id });
@@ -457,45 +277,6 @@ async function loadSubscriptions() {
     subsError.value = (e as Error).message;
   } finally {
     loadingSubs.value = false;
-  }
-}
-
-function openCreateSub() {
-  subForm.value = {
-    name: "",
-    share_url: "",
-    password: "",
-    remote_path: "/",
-    interval_secs: 3600,
-  };
-  subModalOpen.value = true;
-}
-
-async function createSub() {
-  if (!subForm.value.name.trim()) {
-    message.warning("请输入订阅名称");
-    return;
-  }
-  if (!subForm.value.share_url.trim()) {
-    message.warning("请输入分享链接");
-    return;
-  }
-  savingSub.value = true;
-  try {
-    await call("subscriptions:create", {
-      name: subForm.value.name.trim(),
-      share_url: subForm.value.share_url.trim(),
-      password: subForm.value.password.trim() || undefined,
-      remote_path: subForm.value.remote_path.trim() || "/",
-      interval_secs: subForm.value.interval_secs,
-    });
-    subModalOpen.value = false;
-    message.success("已创建分享订阅");
-    await loadSubscriptions();
-  } catch (e) {
-    message.error((e as Error).message);
-  } finally {
-    savingSub.value = false;
   }
 }
 
@@ -588,15 +369,6 @@ async function confirmDelete() {
   }
 }
 
-function targetSummary(item: ShareSubscriptionItem) {
-  return (
-    item.targets
-      ?.map((t) => t.remote_path || t.local_path)
-      .filter(Boolean)
-      .join("，") || "/"
-  );
-}
-
 watch(
   [() => props.loggedIn, subTab],
   () => {
@@ -660,7 +432,7 @@ watch(
         class="toolbar-subtle-btn"
         data-action="new-transfer"
         :disabled="!loggedIn"
-        @click="openCreateTransfer"
+        @click="transferModalOpen = true"
       >
         新建转存
       </button>
@@ -670,7 +442,7 @@ watch(
         class="toolbar-subtle-btn"
         data-action="new-subscription"
         :disabled="!loggedIn"
-        @click="openCreateSub"
+        @click="subModalOpen = true"
       >
         新建订阅
       </button>
@@ -708,134 +480,26 @@ watch(
             <a-button
               v-if="loggedIn"
               type="primary"
-              @click="openCreateTransfer"
+              @click="transferModalOpen = true"
             >
               新建转存
             </a-button>
           </div>
-          <table
+          <TransferRecordTable
             v-else-if="sortedTransfers.length"
-            class="file-table transfer-record-table"
-          >
-            <thead>
-              <tr>
-                <th class="check-cell">
-                  <a-checkbox
-                    :checked="allTransfersChecked"
-                    :indeterminate="
-                      selectedTransfers.length > 0 && !allTransfersChecked
-                    "
-                    @change="toggleAllTransfers"
-                  />
-                </th>
-                <th class="name-cell">
-                  <div class="file-header-content">
-                    <span>文件名</span>
-                    <span
-                      v-if="selectedTransfers.length"
-                      class="selection-count"
-                    >
-                      已选中{{ selectedTransfers.length }}条
-                    </span>
-                    <span v-else-if="loggedIn" class="selection-count">
-                      已全部加载，共{{ sortedTransfers.length }}条
-                    </span>
-                  </div>
-                </th>
-                <th class="feature-path-cell">保存位置</th>
-                <th class="feature-status-cell">状态</th>
-                <th class="date-cell">
-                  <div class="file-header-content">
-                    <button
-                      type="button"
-                      class="file-header-sort"
-                      @click="transferSortDesc = !transferSortDesc"
-                    >
-                      转存时间
-                      <img
-                        class="file-header-arrow active"
-                        :class="{ ascending: !transferSortDesc }"
-                        :src="headerSortActive || headerSortDefault"
-                        alt=""
-                        draggable="false"
-                      />
-                    </button>
-                  </div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="task in sortedTransfers"
-                :key="task.id"
-                :class="{ selected: selectedTransferIds.includes(task.id) }"
-                @click="toggleTransferRow(task)"
-                @contextmenu.prevent="showTransferContext($event, task)"
-              >
-                <td class="check-cell" @click.stop>
-                  <a-checkbox
-                    :checked="selectedTransferIds.includes(task.id)"
-                    @change="toggleTransferRow(task)"
-                  />
-                </td>
-                <td>
-                  <div class="file-name-content">
-                    <div class="file-name" :title="task.share_url">
-                      <FileIcon
-                        :name="task.file_name || ''"
-                        :folder="guessIsFolder(task.file_name)"
-                        :size="36"
-                      />
-                      <span class="feature-title-stack">
-                        <span class="feature-title-main">{{
-                          task.file_name || task.share_url
-                        }}</span>
-                        <span v-if="task.error" class="feature-title-sub error">
-                          {{ task.error }}
-                        </span>
-                      </span>
-                    </div>
-                    <div class="feature-inline-actions" @click.stop>
-                      <button
-                        v-if="isActiveTransfer(task.status)"
-                        @click="cancelTransfer(task)"
-                      >
-                        取消转存
-                      </button>
-                      <button
-                        v-if="task.share_url"
-                        @click="copyUrl(task.share_url)"
-                      >
-                        复制链接
-                      </button>
-                      <button
-                        class="icon-inline-btn"
-                        title="删除记录"
-                        @click="askDeleteTransfers([task])"
-                      >
-                        <Icon name="trash" :size="16" />
-                      </button>
-                    </div>
-                  </div>
-                </td>
-                <td class="feature-path-cell muted" :title="task.save_path">
-                  <span class="feature-ellipsis">{{ task.save_path }}</span>
-                </td>
-                <td
-                  class="feature-status-cell"
-                  :class="isFailedTransfer(task.status) ? 'error-text' : 'muted'"
-                >
-                  {{ transferStatusLabels[task.status] || task.status }}
-                  <span v-if="task.total_count > 0" class="status-progress">
-                    ({{ task.transferred_count }}/{{ task.total_count }})
-                  </span>
-                </td>
-                <td class="date-cell muted">
-                  {{ formatDateTime(task.updated_at || task.created_at) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+            :tasks="sortedTransfers"
+            :selected-ids="selectedTransferIds"
+            :all-checked="allTransfersChecked"
+            :logged-in="loggedIn"
+            :sort-desc="transferSortDesc"
+            @toggle-all="toggleAllTransfers"
+            @toggle-row="toggleTransferRow"
+            @toggle-sort="transferSortDesc = !transferSortDesc"
+            @cancel="cancelTransfer"
+            @copy-url="copyUrl"
+            @delete="askDeleteTransfers([$event])"
+            @contextmenu="showTransferContext"
+          />
         </a-spin>
       </div>
     </div>
@@ -854,116 +518,23 @@ watch(
             <EmptyIllustration />
             <h3>暂无订阅记录</h3>
             <p>创建订阅后，将按周期自动同步分享链接中的新增文件到网盘</p>
-            <a-button v-if="loggedIn" type="primary" @click="openCreateSub">
+            <a-button v-if="loggedIn" type="primary" @click="subModalOpen = true">
               新建订阅
             </a-button>
           </div>
-          <table
+          <SubscriptionTable
             v-else-if="subscriptions.length"
-            class="file-table subscription-table"
-          >
-            <thead>
-              <tr>
-                <th class="check-cell">
-                  <a-checkbox
-                    :checked="allSubsChecked"
-                    :indeterminate="selectedSubs.length > 0 && !allSubsChecked"
-                    @change="toggleAllSubs"
-                  />
-                </th>
-                <th class="name-cell">
-                  <div class="file-header-content">
-                    <span>订阅名称</span>
-                    <span v-if="selectedSubs.length" class="selection-count">
-                      已选中{{ selectedSubs.length }}条
-                    </span>
-                    <span v-else-if="loggedIn" class="selection-count">
-                      已全部加载，共{{ subscriptions.length }}条
-                    </span>
-                  </div>
-                </th>
-                <th class="feature-path-cell">保存位置</th>
-                <th class="feature-interval-cell">同步周期</th>
-                <th class="feature-status-right-cell">状态</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="item in subscriptions"
-                :key="item.id"
-                :class="{
-                  selected: selectedSubIds.includes(item.id),
-                  'is-expired': item.link_invalid,
-                }"
-                @click="toggleSubRow(item)"
-                @contextmenu.prevent="showSubContext($event, item)"
-              >
-                <td class="check-cell" @click.stop>
-                  <a-checkbox
-                    :checked="selectedSubIds.includes(item.id)"
-                    @change="toggleSubRow(item)"
-                  />
-                </td>
-                <td>
-                  <div class="file-name-content">
-                    <div class="file-name" :title="item.share_url">
-                      <FileIcon :name="item.name" :folder="true" :size="36" />
-                      <span class="feature-title-stack">
-                        <span class="feature-title-main">{{ item.name }}</span>
-                        <span
-                          v-if="item.link_invalid"
-                          class="feature-title-sub error"
-                        >
-                          {{ item.link_invalid_reason || "分享链接已失效" }}
-                        </span>
-                      </span>
-                    </div>
-                    <div class="feature-inline-actions" @click.stop>
-                      <button
-                        class="primary-inline"
-                        @click="triggerSub(item)"
-                      >
-                        立即同步
-                      </button>
-                      <button @click="toggleSub(item)">
-                        {{ item.enabled ? "停用" : "启用" }}
-                      </button>
-                      <button
-                        class="icon-inline-btn"
-                        title="删除订阅"
-                        @click="askDeleteSubs([item])"
-                      >
-                        <Icon name="trash" :size="16" />
-                      </button>
-                    </div>
-                  </div>
-                </td>
-                <td
-                  class="feature-path-cell muted"
-                  :title="targetSummary(item)"
-                >
-                  <span class="feature-ellipsis">{{
-                    targetSummary(item)
-                  }}</span>
-                </td>
-                <td class="feature-interval-cell muted">
-                  {{ formatInterval(item.poll_config?.interval_secs) }}
-                </td>
-                <td
-                  class="feature-status-right-cell"
-                  :class="item.link_invalid ? 'error-text' : 'muted'"
-                >
-                  {{
-                    item.link_invalid
-                      ? "链接失效"
-                      : item.enabled
-                        ? "已启用"
-                        : "已停用"
-                  }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+            :items="subscriptions"
+            :selected-ids="selectedSubIds"
+            :all-checked="allSubsChecked"
+            :logged-in="loggedIn"
+            @toggle-all="toggleAllSubs"
+            @toggle-row="toggleSubRow"
+            @trigger="triggerSub"
+            @toggle-enable="toggleSub"
+            @delete="askDeleteSubs([$event])"
+            @contextmenu="showSubContext"
+          />
         </a-spin>
       </div>
     </div>
@@ -977,240 +548,25 @@ watch(
       @close="closeContext"
     />
 
-    <a-config-provider :auto-insert-space-in-button="false">
-      <a-modal
-        :open="transferModalOpen"
-        class="feature-dialog-modal"
-        :width="500"
-        centered
-        :footer="null"
-        :mask-closable="false"
-        :keyboard="!transferring"
-        :closable="!transferring"
-        @cancel="!transferring && (transferModalOpen = false)"
-      >
-        <template #title>
-          <span class="feature-dialog-title">新建链接转存</span>
-        </template>
-        <template #closeIcon>
-          <span class="official-font">&#xe60a;</span>
-        </template>
-        <div class="feature-modal-form">
-          <label>
-            分享链接
-            <a-input
-              :value="shareUrl"
-              placeholder="粘贴百度网盘分享链接（支持整段含提取码文案）"
-              @update:value="handleTransferUrlInput"
-            />
-          </label>
-          <div class="feature-modal-row">
-            <label style="flex: 0 0 148px">
-              提取码（可选）
-              <a-input
-                v-model:value="sharePwd"
-                :maxlength="8"
-                placeholder="4位提取码"
-              />
-            </label>
-            <label style="flex: 1">
-              保存到网盘路径
-              <a-input v-model:value="savePath" placeholder="/" />
-            </label>
-          </div>
-          <div v-if="previewFiles.length" class="preview-share-box">
-            <div class="preview-share-header">
-              <span>
-                已解析 {{ previewFiles.length }} 项（已选
-                {{ selectedFsIds.length }} 项）
-              </span>
-              <button
-                type="button"
-                class="preview-clear-btn"
-                @click="previewFiles = []"
-              >
-                收起
-              </button>
-            </div>
-            <div class="preview-share-list">
-              <label
-                v-for="f in previewFiles"
-                :key="f.fs_id"
-                class="preview-share-item"
-              >
-                <a-checkbox
-                  :checked="selectedFsIds.includes(f.fs_id)"
-                  @change="togglePreviewFile(f.fs_id)"
-                />
-                <FileIcon
-                  :name="f.name || ''"
-                  :folder="!!f.is_dir"
-                  :size="22"
-                />
-                <span class="preview-share-name" :title="f.name">{{
-                  f.name
-                }}</span>
-                <span class="muted">{{
-                  f.is_dir ? "文件夹" : bytes(f.size)
-                }}</span>
-              </label>
-            </div>
-          </div>
-        </div>
-        <div class="file-delete-actions feature-dialog-footer">
-          <a-button
-            class="file-delete-cancel"
-            :loading="previewing"
-            :disabled="transferring"
-            @click="previewShare"
-          >
-            解析文件
-          </a-button>
-          <div class="toolbar-space" />
-          <a-button
-            class="file-delete-cancel"
-            :disabled="transferring"
-            @click="transferModalOpen = false"
-          >
-            取消
-          </a-button>
-          <a-button
-            class="file-delete-confirm"
-            type="primary"
-            :loading="transferring"
-            @click="startTransfer"
-          >
-            立即转存
-          </a-button>
-        </div>
-      </a-modal>
-    </a-config-provider>
+    <TransferCreateModal
+      v-model:open="transferModalOpen"
+      @created="loadTransfers"
+    />
 
-    <a-config-provider :auto-insert-space-in-button="false">
-      <a-modal
-        :open="subModalOpen"
-        class="feature-dialog-modal"
-        :width="460"
-        centered
-        :footer="null"
-        :mask-closable="false"
-        :keyboard="!savingSub"
-        :closable="!savingSub"
-        @cancel="!savingSub && (subModalOpen = false)"
-      >
-        <template #title>
-          <span class="feature-dialog-title">新建分享订阅</span>
-        </template>
-        <template #closeIcon>
-          <span class="official-font">&#xe60a;</span>
-        </template>
-        <div class="feature-modal-form">
-          <label>
-            订阅名称
-            <a-input
-              v-model:value="subForm.name"
-              placeholder="例如：资料库同步"
-            />
-          </label>
-          <label>
-            分享链接
-            <a-input
-              :value="subForm.share_url"
-              placeholder="粘贴百度网盘分享链接（支持整段含提取码文案）"
-              @update:value="handleSubUrlInput"
-            />
-          </label>
-          <div class="feature-modal-row">
-            <label style="flex: 0 0 148px">
-              提取码（可选）
-              <a-input
-                v-model:value="subForm.password"
-                :maxlength="8"
-                placeholder="4位提取码"
-              />
-            </label>
-            <label style="flex: 1">
-              网盘保存路径
-              <a-input v-model:value="subForm.remote_path" placeholder="/" />
-            </label>
-          </div>
-          <label>
-            同步周期
-            <div class="expire-pill-group" role="radiogroup" aria-label="同步周期">
-              <button
-                v-for="opt in intervalOptions"
-                :key="opt.value"
-                type="button"
-                role="radio"
-                :aria-checked="subForm.interval_secs === opt.value"
-                :class="{ active: subForm.interval_secs === opt.value }"
-                @click="subForm.interval_secs = opt.value"
-              >
-                {{ opt.label }}
-              </button>
-            </div>
-          </label>
-        </div>
-        <div class="file-delete-actions">
-          <a-button
-            class="file-delete-cancel"
-            :disabled="savingSub"
-            @click="subModalOpen = false"
-          >
-            取消
-          </a-button>
-          <a-button
-            class="file-delete-confirm"
-            type="primary"
-            :loading="savingSub"
-            @click="createSub"
-          >
-            创建订阅
-          </a-button>
-        </div>
-      </a-modal>
-    </a-config-provider>
+    <SubscriptionCreateModal
+      v-model:open="subModalOpen"
+      @created="loadSubscriptions"
+    />
 
-    <a-config-provider :auto-insert-space-in-button="false">
-      <a-modal
-        :open="!!deleteConfirm"
-        class="file-delete-modal"
-        :width="360"
-        centered
-        :footer="null"
-        :mask-closable="false"
-        :keyboard="!deleting"
-        :closable="!deleting"
-        @cancel="!deleting && (deleteConfirm = null)"
-      >
-        <template #title>
-          <div class="file-delete-title">
-            <img :src="warningIcon" alt="" />
-            <span>{{ deleteConfirm?.title }}</span>
-          </div>
-        </template>
-        <template #closeIcon>
-          <span class="official-font">&#xe60a;</span>
-        </template>
-        <p class="file-delete-message">{{ deleteConfirm?.message }}</p>
-        <div class="file-delete-actions">
-          <a-button
-            class="file-delete-cancel"
-            :disabled="deleting"
-            @click="deleteConfirm = null"
-          >
-            取消
-          </a-button>
-          <a-button
-            class="file-delete-confirm"
-            type="primary"
-            :loading="deleting"
-            @click="confirmDelete"
-          >
-            {{ deleteConfirm?.okText || "删除" }}
-          </a-button>
-        </div>
-      </a-modal>
-    </a-config-provider>
+    <ConfirmDialog
+      :open="!!deleteConfirm"
+      :busy="deleting"
+      :title="deleteConfirm?.title || ''"
+      :message="deleteConfirm?.message || ''"
+      :ok-text="deleteConfirm?.okText || '删除'"
+      @confirm="confirmDelete"
+      @cancel="deleteConfirm = null"
+      @dismiss="deleteConfirm = null"
+    />
   </div>
 </template>

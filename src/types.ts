@@ -284,7 +284,20 @@ export interface IpcContract {
   "shares:cancel": { payload: { share_ids: number[] }; result: { success: boolean } };
   "shares:expire": {
     payload: { share_ids: number[]; days: number };
-    result: { success_count: number; failed_count: number };
+    result: {
+      results?: Array<{
+        shareId: number;
+        success: boolean;
+        expiredType?: number;
+        expiredTime?: number;
+        expireDate?: string;
+        error?: string;
+      }>;
+      successCount?: number;
+      failedCount?: number;
+      success_count?: number;
+      failed_count?: number;
+    };
   };
   "transfers:list": { payload?: undefined; result: ShareTransferListResult };
   "transfers:preview": {

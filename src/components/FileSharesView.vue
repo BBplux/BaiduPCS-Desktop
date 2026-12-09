@@ -7,8 +7,9 @@ import loadingRing from "../assets/official/controls/content-loading.gif";
 import checkedIcon from "../assets/official/controls/sort-check.svg";
 import { shareClipboardText } from "../share-link";
 import { call } from "../api";
+import { formatDateYMD } from "../utils/format";
+import { copyText } from "../utils/clipboard";
 import type { ShareRecord } from "../types";
-import warningIcon from "../assets/official/controls/delete-warning.svg";
 import rowCopyIcon from "../assets/official/controls/share-row-copy.svg";
 import rowCancelIcon from "../assets/official/controls/share-row-cancel.svg";
 import copyIcon from "../assets/official/controls/share-toolbar-copy.svg";
@@ -18,6 +19,7 @@ import sortArrow from "../assets/official/controls/header-sort-active.svg";
 import FileIcon from "./FileIcon.vue";
 import EmptyIllustration from "./EmptyIllustration.vue";
 import FileContextMenu from "./FileContextMenu.vue";
+import ConfirmDialog from "./ConfirmDialog.vue";
 
 const props = defineProps<{
   loggedIn: boolean;
@@ -98,14 +100,6 @@ function expireTimestamp(item: ShareRecord) {
     return Math.floor(Date.now() / 1000) + item.expired_time;
   }
   return 0;
-}
-
-function formatDateYMD(seconds: number) {
-  if (!seconds) return "-";
-  const d = new Date(seconds * 1000);
-  if (Number.isNaN(d.getTime())) return "-";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 function shareName(item: ShareRecord) {
@@ -239,12 +233,7 @@ async function copyPwdOnly(item: ShareRecord) {
     message.info("该分享未设置提取码");
     return;
   }
-  try {
-    await navigator.clipboard.writeText(pwd);
-    message.success(`已复制提取码（${pwd}）`);
-  } catch (e) {
-    message.error((e as Error).message);
-  }
+  await copyText(pwd, `已复制提取码（${pwd}）`);
 }
 
 async function toggleShowPwdAll() {
@@ -325,16 +314,18 @@ async function copyLink(item: ShareRecord) {
 }
 
 async function writeShareLink(link: string, pwd: string, fill: boolean) {
-  await navigator.clipboard.writeText(shareClipboardText(link, pwd, fill));
-  message.success("已复制分享链接");
+  await copyText(
+    shareClipboardText(link, pwd, fill),
+    "已复制分享链接",
+    "无法写入剪贴板，请重试",
+  );
 }
 
 async function finishCopy(fill: boolean) {
   const copy = pendingCopy.value;
   if (!copy) return;
   pendingCopy.value = null;
-  try { await writeShareLink(copy.link, copy.pwd, fill); }
-  catch { message.error("无法写入剪贴板，请重试"); }
+  await writeShareLink(copy.link, copy.pwd, fill);
 }
 
 async function copyBatchLinks(items: ShareRecord[]) {
@@ -354,8 +345,7 @@ async function copyBatchLinks(items: ShareRecord[]) {
       const { text } = await resolveShareLine(item);
       lines.push(`${shareName(item)}\n${text}`);
     }
-    await navigator.clipboard.writeText(lines.join("\n\n"));
-    message.success(`已复制 ${lines.length} 条分享链接`);
+    await copyText(lines.join("\n\n"), `已复制 ${lines.length} 条分享链接`);
   } catch (e) {
     message.error((e as Error).message);
   } finally {
@@ -424,17 +414,15 @@ async function saveExpire(ids = expireIds.value, days = expireDays.value) {
   if (!ids.length || savingExpire.value) return;
   savingExpire.value = true;
   try {
-    const res = (await call("shares:expire", {
-      share_ids: [...ids],
+    const res = await call("shares:expire", {
+      share_ids: ids,
       days,
-    })) as {
-      failedCount?: number;
-      results?: Array<{ success?: boolean; error?: string }>;
-    };
+    });
     expireIds.value = [];
-    if (res && Number(res.failedCount) > 0) {
+    const failedCount = Number(res?.failedCount ?? res?.failed_count ?? 0);
+    if (failedCount > 0) {
       const firstErr = res.results?.find((r) => !r.success)?.error;
-      message.warning(firstErr || `部分修改失败（${res.failedCount} 条）`);
+      message.warning(firstErr || `部分修改失败（${failedCount} 条）`);
     } else {
       message.success("已更新有效期");
     }
@@ -712,11 +700,16 @@ watch(
       @close="closeContext"
     />
 
-    <a-modal v-if="pendingCopy" :open="true" class="file-delete-modal share-copy-modal" :width="360" centered :footer="null" @cancel="pendingCopy = null">
-      <template #title><div class="file-delete-title"><img :src="warningIcon" alt="" /><span>复制分享链接</span></div></template>
-      <p class="file-delete-message">是否开启「自动填充提取码」，开启「自动填充提取码」后，访问者无需输入提取码，可直接查看分享文件</p>
-      <div class="file-delete-actions"><button class="ant-btn file-delete-cancel" @click="finishCopy(false)">取消</button><button class="ant-btn ant-btn-primary file-delete-confirm" @click="finishCopy(true)">确定</button></div>
-    </a-modal>
+    <ConfirmDialog
+      :open="!!pendingCopy"
+      extra-class="share-copy-modal"
+      :mask-closable="true"
+      title="复制分享链接"
+      message="是否开启「自动填充提取码」，开启「自动填充提取码」后，访问者无需输入提取码，可直接查看分享文件"
+      @confirm="finishCopy(true)"
+      @cancel="finishCopy(false)"
+      @dismiss="pendingCopy = null"
+    />
     <a-config-provider :auto-insert-space-in-button="false">
       <a-modal
         :open="expireIds.length > 0"
@@ -777,45 +770,16 @@ watch(
       </a-modal>
     </a-config-provider>
 
-    <a-config-provider :auto-insert-space-in-button="false">
-      <a-modal
-        :open="cancelIds.length > 0"
-        class="file-delete-modal share-cancel-modal"
-        :width="360"
-        centered
-        :footer="null"
-        :mask-closable="false"
-        :keyboard="!cancelling"
-        :closable="!cancelling"
-        @cancel="!cancelling && (cancelIds = [])"
-      >
-        <template #title>
-          <div class="file-delete-title">
-            <img :src="warningIcon" alt="" />
-            <span>确认取消分享</span>
-          </div>
-        </template>
-        <template #closeIcon>
-          <span class="official-font">&#xe60a;</span>
-        </template>
-        <p class="file-delete-message">{{ cancelMessage }}</p>
-        <div class="file-delete-actions">
-          <a-button
-            class="file-delete-cancel"
-            :disabled="cancelling"
-            @click="cancelIds = []"
-            >取消</a-button
-          >
-          <a-button
-            class="file-delete-confirm"
-            type="primary"
-            :loading="cancelling"
-            @click="confirmCancel"
-            >确定</a-button
-          >
-        </div>
-      </a-modal>
-    </a-config-provider>
+    <ConfirmDialog
+      :open="cancelIds.length > 0"
+      :busy="cancelling"
+      extra-class="share-cancel-modal"
+      title="确认取消分享"
+      :message="cancelMessage"
+      @confirm="confirmCancel"
+      @cancel="cancelIds = []"
+      @dismiss="cancelIds = []"
+    />
   </div>
 </template>
 

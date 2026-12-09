@@ -1,5 +1,20 @@
+import { toRaw } from "vue";
 import transferConstants from "../electron/transfer-constants.json";
 import type { IpcCommand, IpcContract, Task } from "./types";
+
+function unwrapIpcPayload(value: unknown): unknown {
+  const raw = toRaw(value);
+  if (raw === null || typeof raw !== "object") return raw;
+  if (Array.isArray(raw)) return raw.map(unwrapIpcPayload);
+  if (Object.getPrototypeOf(raw) === Object.prototype) {
+    const plain: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(raw)) {
+      plain[key] = unwrapIpcPayload(item);
+    }
+    return plain;
+  }
+  return raw;
+}
 
 export const FINISHED_STATUSES: readonly string[] =
   transferConstants.finishedStatuses;
@@ -20,7 +35,10 @@ export function call<K extends IpcCommand>(
 ): Promise<IpcContract[K]["result"]>;
 export async function call(command: IpcCommand, payload?: unknown) {
   if (!window.desktop) throw new Error("请使用桌面客户端打开此页面");
-  const result = await window.desktop.call(command, payload);
+  const result = await window.desktop.call(
+    command,
+    payload === undefined ? undefined : unwrapIpcPayload(payload),
+  );
   if (!result.ok) throw new Error(result.error || "操作失败");
   return result.data;
 }

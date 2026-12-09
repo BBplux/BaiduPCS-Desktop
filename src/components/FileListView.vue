@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { bytes } from "../api";
+import { formatDateDot } from "../utils/format";
 import type { FileEntry } from "../types";
 import headerSortDefault from "../assets/official/controls/header-sort-default.svg";
 import headerSortActive from "../assets/official/controls/header-sort-active.svg";
@@ -44,21 +45,7 @@ const columns = [
   { key: "time", label: "修改时间", sortable: true },
 ];
 
-function formatDate(seconds: number) {
-  const d = new Date(seconds * 1000);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    d.getFullYear() +
-    "." +
-    pad(d.getMonth() + 1) +
-    "." +
-    pad(d.getDate()) +
-    " " +
-    pad(d.getHours()) +
-    ":" +
-    pad(d.getMinutes())
-  );
-}
+const formatDate = formatDateDot;
 
 function iconFor(f: FileEntry) {
   return f.isdir

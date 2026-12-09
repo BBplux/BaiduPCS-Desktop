@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { message } from "ant-design-vue";
 import { LinkOutlined, QrcodeOutlined } from "@ant-design/icons-vue";
 import { call } from "../api";
 import { shareAddress, shareClipboardText } from "../share-link";
+import { copyText } from "../utils/clipboard";
 import type { CreateShareResult } from "../types";
 import logo from "../assets/official/brand/tab.svg";
 const foldersOnly = ref(false);
@@ -64,14 +64,11 @@ async function create(asQr: boolean) {
 }
 async function copy() {
   if (!created.value) return;
-  try {
-    await navigator.clipboard.writeText(
-      shareClipboardText(created.value.link, created.value.pwd, fill.value),
-    );
-    message.success("已复制分享链接");
-  } catch {
-    message.error("无法写入剪贴板，请重试");
-  }
+  await copyText(
+    shareClipboardText(created.value.link, created.value.pwd, fill.value),
+    "已复制分享链接",
+    "无法写入剪贴板，请重试",
+  );
 }
 function close() {
   if (!busy.value) void call("share-window:close");

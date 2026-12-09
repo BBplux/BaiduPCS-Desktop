@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { message } from "ant-design-vue";
 import { call } from "../api";
 import { shareClipboardText } from "../share-link";
+import { copyText } from "../utils/clipboard";
 const props = defineProps<{ paths: string[] }>();
 const emit = defineEmits<{ close: [] }>();
 const items = ref(props.paths.map(path => ({ path, link: "", error: "" })));
@@ -23,10 +23,11 @@ async function create() {
   } finally { busy.value = false; }
 }
 async function copy() {
-  try {
-    await navigator.clipboard.writeText(completed.value.map(i => `${i.path.split('/').pop()}\n${i.link}`).join('\n\n'));
-    message.success("已复制分享链接");
-  } catch { message.error("无法写入剪贴板，请重试"); }
+  await copyText(
+    completed.value.map((i) => `${i.path.split("/").pop()}\n${i.link}`).join("\n\n"),
+    "已复制分享链接",
+    "无法写入剪贴板，请重试",
+  );
 }
 </script>
 <template>
