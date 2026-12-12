@@ -209,7 +209,7 @@ function close() {
   gap: 5px;
   padding-left: 5px;
   font-size: 12px;
-  -webkit-app-region: drag;
+  --wails-draggable: drag;
 }
 .share-window header img {
   width: 16px;
@@ -228,7 +228,7 @@ function close() {
   background: transparent;
   color: white;
   font-size: 17px;
-  -webkit-app-region: no-drag;
+  --wails-draggable: no-drag;
 }
 .share-window header button:hover {
   background: #c42b1c;

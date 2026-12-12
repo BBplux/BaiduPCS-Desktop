@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { useRowSelection } from "../composables/useRowSelection";
 import { ref, computed, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { message } from "ant-design-vue";
+import { entryType } from "../utils/fileType";
 import { useDisk } from "../store";
-import { bytes, call } from "../api";
+import { call } from "../api";
 import type { FileEntry } from "../types";
 import Icon from "../components/Icon.vue";
 import EmptyIllustration from "../components/EmptyIllustration.vue";
@@ -12,13 +14,16 @@ import FileBreadcrumb from "../components/FileBreadcrumb.vue";
 import FileDeleteDialog from "../components/FileDeleteDialog.vue";
 import BatchShareDialog from "../components/BatchShareDialog.vue";
 import FileToolbar from "../components/FileToolbar.vue";
+import loadingRing from "../assets/official/controls/file-loading.png";
 import FileGridView from "../components/FileGridView.vue";
 import FileListView from "../components/FileListView.vue";
 import NewFolderDraft from "../components/NewFolderDraft.vue";
-import FileEditModal from "../components/FileEditModal.vue";
+import FileActionDialog from "../components/FileActionDialog.vue";
+import FileRenameInput from "../components/FileRenameInput.vue";
 import FileTopNav, { type FileNavKey } from "../components/FileTopNav.vue";
 import FileSharesView from "../components/FileSharesView.vue";
 import FileTransferSyncView from "../components/FileTransferSyncView.vue";
+import FileRecycleView from "../components/FileRecycleView.vue";
 import { useFileColumns } from "../composables/useFileColumns";
 
 const {
@@ -34,30 +39,20 @@ const {
 
 const store = useDisk(),
   files = ref<FileEntry[]>([]),
-  selected = ref<number[]>([]),
   loading = ref(false),
+  refreshing = ref(false),
   error = ref(""),
   page = ref(1),
   hasMore = ref(false),
   grid = ref(false),
-  category = ref(0),
   sort = ref("name"),
   desc = ref(false);
 
+const { selected, selectedSet, chosen, allChecked, toggle, toggleAll } =
+  useRowSelection(files, file => file.fs_id);
+
 const NAV_STORAGE_KEY = "desktop:file-nav-tabs";
 const DEFAULT_VISIBLE_TABS: Exclude<FileNavKey, "all">[] = [
-  "shares",
-  "transfer-sync",
-  "recycle",
-];
-const ALL_OPTIONAL_TABS: Exclude<FileNavKey, "all">[] = [
-  "cat:4",
-  "cat:3",
-  "cat:1",
-  "cat:2",
-  "cat:5",
-  "cat:6",
-  "hidden",
   "shares",
   "transfer-sync",
   "recycle",
@@ -67,8 +62,8 @@ function loadVisibleTabs(): Exclude<FileNavKey, "all">[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) || "null");
     if (Array.isArray(parsed)) {
-      return parsed.filter((k): k is Exclude<FileNavKey, "all"> =>
-        ALL_OPTIONAL_TABS.includes(k),
+      return DEFAULT_VISIBLE_TABS.filter(key =>
+        key === "recycle" || parsed.includes(key),
       );
     }
   } catch {}
@@ -77,23 +72,27 @@ function loadVisibleTabs(): Exclude<FileNavKey, "all">[] {
 
 const activeTab = ref<FileNavKey>("all");
 const visibleTabs = ref<Exclude<FileNavKey, "all">[]>(loadVisibleTabs());
-const isFileTab = computed(
-  () => activeTab.value === "all" || activeTab.value.startsWith("cat:"),
-);
 
 function selectNavTab(key: FileNavKey) {
   folderDraft.value = null;
+  renaming.value = null;
+  if (activeTab.value === key) return;
   activeTab.value = key;
   closeContext();
   selected.value = [];
-  if (key === "all") {
-    category.value = 0;
-  } else if (key.startsWith("cat:")) {
-    category.value = Number(key.slice(4)) || 0;
+  if (key !== "all") {
+    ++request;
+    return;
   }
+  const clearingSearch = !!store.appliedSearch;
+  if (clearingSearch) store.search = store.appliedSearch = "";
+  files.value = [];
+  hasMore.value = false;
+  if (!clearingSearch) void load();
 }
 
 function toggleNavTab(key: Exclude<FileNavKey, "all">) {
+  if (key === "recycle") return;
   const exists = visibleTabs.value.includes(key);
   visibleTabs.value = exists
     ? visibleTabs.value.filter((k) => k !== key)
@@ -107,8 +106,8 @@ function toggleNavTab(key: Exclude<FileNavKey, "all">) {
 }
 
 const folderDraft = ref<{dir: string; busy: boolean} | null>(null);
-const edit = ref<"rename" | "move" | null>(null),
-  input = ref(""),
+const dialog = ref<{mode: "move" | "copy" | "details" | "download"; files: FileEntry[]} | null>(null);
+const renaming = ref<FileEntry | null>(null),
   saving = ref(false),
   dragging = ref(false);
 let request = 0;
@@ -132,7 +131,7 @@ function closeContext() {
 
 function showContext(event: MouseEvent, file?: FileEntry) {
   if (!store.user) return;
-  if (file && !selected.value.includes(file.fs_id))
+  if (file && !selectedSet.value.has(file.fs_id))
     selected.value = [file.fs_id];
   if (!file) selected.value = [];
   placeMenu(event, file ? "context" : "blank");
@@ -155,13 +154,25 @@ function placeMenu(event: MouseEvent, kind: "blank" | "context" | "more") {
   };
 }
 
+function beginRename(file: FileEntry) {
+  selected.value = [file.fs_id];
+  renaming.value = file;
+}
+
 function rowAction(file: FileEntry, action: () => unknown) {
   selected.value = [file.fs_id];
   action();
 }
 
 const batchPaths = ref<string[]>([]);
-const details = ref<FileEntry[]>([]);
+function showDialog(mode: "move" | "copy" | "details" | "download") {
+  if (chosen.value.length) dialog.value = {mode, files: [...chosen.value]};
+}
+function closeDialog() {
+  if (dialog.value?.mode === "details") selected.value = [];
+  dialog.value = null;
+}
+function download() { showDialog("download"); }
 const menuItems = computed(() => {
   const anchor = context.value;
   if (anchor?.kind === "blank") return [
@@ -175,45 +186,36 @@ const menuItems = computed(() => {
       { label: "降序", checked: desc.value, action: () => selectSort(sort.value, true) },
     ] }] : []),
   ];
-  const move = { label: "移动到", action: () => beginEdit("move") };
+  const move = { label: "移动到", action: () => showDialog("move") };
+  const copy = { label: "复制到", action: () => showDialog("copy") };
   const rename = chosen.value.length === 1 && !appliedSearch.value
-    ? [{ label: "重命名", action: () => beginEdit("rename") }] : [];
+    ? [{ label: "重命名", action: () => beginRename(chosen.value[0]!) }] : [];
   const remove = { label: "删除", action: deleteSelected };
-  const info = { label: "详细信息", action: () => { details.value = [...chosen.value]; } };
+  const info = { label: "详细信息", action: () => showDialog("details") };
   const share = { label: "分享", action: beginShare };
   const save = { label: "下载", action: download };
-  if (context.value?.kind === "more") return [move, ...rename, remove, info, share, save];
+  if (anchor?.kind === "more") return [
+    move, copy, ...rename, remove,
+    ...(!appliedSearch.value ? [{ label: "新建文件夹", action: beginFolder }] : []),
+    info, share, save,
+  ];
   return [
     ...(chosen.value.length === 1 && chosen.value[0]?.isdir
       ? [{ label: "打开", action: () => open(chosen.value[0]!) }] : []),
-    save, share, { ...remove, divider: true }, ...rename, move, info,
+    save, share, { ...remove, divider: true }, ...rename, move, copy, info,
   ];
 });
 
 const { appliedSearch } = storeToRefs(store);
-const categories = [
-  { id: 0, name: "全部文件", icon: "folder" },
-  { id: 1, name: "视频", icon: "video" },
-  { id: 3, name: "图片", icon: "image" },
-  { id: 4, name: "文档", icon: "files" },
-  { id: 2, name: "音乐", icon: "music" },
-  { id: 5, name: "压缩包", icon: "zip" },
-  { id: 6, name: "其他", icon: "more" },
-];
-
-const shown = computed(() =>
-  category.value === 0
-    ? files.value
-    : files.value.filter((f) => f.category === category.value && !f.isdir),
-);
-const chosen = computed(() =>
-  files.value.filter((f) => selected.value.includes(f.fs_id)),
-);
-const allChecked = computed(
-  () =>
-    shown.value.length > 0 &&
-    shown.value.every((f) => selected.value.includes(f.fs_id)),
-);
+const selectedFileSize = computed(() => {
+  if (!chosen.value.length || chosen.value.length !== selected.value.length) return;
+  let total = 0;
+  for (const file of chosen.value) {
+    if (file.isdir !== 0 || !Number.isFinite(file.size) || file.size < 0) return;
+    total += file.size;
+  }
+  return total;
+});
 const crumbs = computed(() => [
   { name: "全部文件", path: "/" },
   ...store.directory
@@ -226,16 +228,19 @@ const crumbs = computed(() => [
 ]);
 
 function sortType(list: FileEntry[], descending: boolean) {
-  const type = (f: FileEntry) => categories.find(c => c.id === f.category && c.id !== 0)?.name || "文件";
   return list.sort((a,b) => b.isdir - a.isdir || (descending ? -1 : 1) *
-    ((!a.isdir && byName.compare(type(a), type(b))) || byName.compare(a.server_filename,b.server_filename)));
+    ((!a.isdir && byName.compare(entryType(a), entryType(b))) || byName.compare(a.server_filename,b.server_filename)));
+}
+
+function listPage(dir: string, page: number, order: string, desc: boolean) {
+  return call("files:list", { dir, page, order, desc });
 }
 
 // The core has no type order. Read all pages before sorting by the displayed type.
 async function listByType(dir: string, descending: boolean, id: number) {
   const entries: FileEntry[] = [];
   for (let n = 1; id === request; n++) {
-    const data = await call("files:list", { dir, page: n, order: "name", desc: false });
+    const data = await listPage(dir,n,"name",false);
     entries.push(...data.list);
     if (!data.has_more || !data.list.length) break;
   }
@@ -251,51 +256,39 @@ async function load(reset = true) {
     files.value = [];
     selected.value = [];
     error.value = "";
-    loading.value = false;
+    refreshing.value = loading.value = false;
     return;
   }
+  refreshing.value = reset;
   loading.value = true;
   error.value = "";
   if (reset) {
+    renaming.value = null;
     page.value = 1;
     selected.value = [];
   }
+  const nextPage = reset ? 1 : page.value + 1;
   try {
     const data = appliedSearch.value
       ? await call("files:search", {
           key: appliedSearch.value,
-          page: page.value,
+          page: nextPage,
         })
       : sort.value === "type" ? await listByType(store.directory, desc.value, id)
-      : await call("files:list", {
-          dir: store.directory,
-          page: page.value,
-          order: sort.value,
-          desc: desc.value,
-        });
+      : await listPage(store.directory, nextPage, sort.value, desc.value);
     if (id !== request) return;
+    page.value = nextPage;
     files.value = reset ? data.list : [...files.value, ...data.list];
     hasMore.value = data.has_more;
   } catch (e) {
     if (id === request) error.value = (e as Error).message;
   } finally {
-    if (id === request) loading.value = false;
+    if (id === request) refreshing.value = loading.value = false;
   }
-}
-
-function toggle(f: FileEntry) {
-  selected.value = selected.value.includes(f.fs_id)
-    ? selected.value.filter((id) => id !== f.fs_id)
-    : [...selected.value, f.fs_id];
-}
-
-function toggleAll() {
-  selected.value = allChecked.value ? [] : shown.value.map((f) => f.fs_id);
 }
 
 function navigate(dir: string) {
   activeTab.value = "all";
-  category.value = 0;
   store.navigateDirectory(dir);
 }
 
@@ -337,67 +330,23 @@ async function createFolder(name: string) {
   finally { draft.busy = false; }
 }
 
-function beginEdit(type: "rename" | "move") {
-  edit.value = type;
-  input.value =
-    type === "rename"
-      ? chosen.value[0]?.server_filename || ""
-      : type === "move"
-        ? "/"
-        : "";
-}
-
-async function saveEdit() {
+async function rename(name: string) {
+  const file = renaming.value;
+  if (!file || saving.value) return;
+  if (!name || name === file.server_filename) {
+    renaming.value = null;
+    return;
+  }
   saving.value = true;
   try {
-    let result;
-    if (edit.value === "rename") {
-      const target = chosen.value[0];
-      if (!target) return;
-      result = await call("files:rename", {
-        path: target.path,
-        id: target.fs_id,
-        name: input.value,
-      });
+    const result = await call("files:rename", { path: file.path, id: file.fs_id, name });
+    if (result?.kind === "failed") throw Error(result.message || "重命名失败");
+    if (renaming.value === file) {
+      renaming.value = null;
+      await load();
     }
-    if (edit.value === "move")
-      result = await call("files:move", {
-        items: chosen.value.map((f) => ({
-          path: f.path,
-          name: f.server_filename,
-        })),
-        dest: input.value,
-      });
-    if (result?.kind === "failed")
-      throw new Error(result.message || "操作未完成");
-    edit.value = null;
-    message.success("操作成功");
-    await load();
-  } catch (e) {
-    message.error((e as Error).message);
-  } finally {
-    saving.value = false;
-  }
-}
-
-async function download() {
-  try {
-    const result = await call("download", {
-      items: chosen.value.map((f) => ({
-        fs_id: f.fs_id,
-        path: f.path,
-        name: f.server_filename,
-        is_dir: !!f.isdir,
-        size: f.size,
-      })),
-    });
-    if (result.failed?.length)
-      message.warning(`${result.failed.length} 项未能加入下载，请重试`);
-    else message.success("已加入下载列表");
-    await store.refreshTasks();
-  } catch (e) {
-    message.error((e as Error).message);
-  }
+  } catch (e) { message.error((e as Error).message); }
+  finally { saving.value = false; }
 }
 
 const deletePaths = ref<string[]>([]),
@@ -485,7 +434,7 @@ async function selectSort(key: string, descending = desc.value) {
     const next: FileEntry[] = [];
     for (let n = 1; n <= page.value; n++) {
       const data = key === "type" ? await listByType(store.directory, descending, id)
-        : await call("files:list", { dir: store.directory, page: n, order: key, desc: descending });
+        : await listPage(store.directory,n,key,descending);
       if (id !== request) return;
       next.push(...data.list);
       if (!data.has_more || n === page.value) {
@@ -507,24 +456,20 @@ async function selectSort(key: string, descending = desc.value) {
 }
 
 watch(
-  () => [store.directory, store.appliedSearch, store.refreshTick],
+  [() => store.directory, () => store.appliedSearch, () => store.refreshTick],
   () => {
     activeTab.value = "all";
-    category.value = 0;
+    closeContext();
     load();
   },
 );
-watch(category, () => {
-  closeContext();
-  selected.value = [];
-});
 watch(grid, () => {
   stopColumnResize();
   closeContext();
 });
 watch(
   () => store.user,
-  () => load(),
+  () => { dialog.value = null; load(); },
   { immediate: true },
 );
 </script>
@@ -566,27 +511,17 @@ watch(
         v-else-if="activeTab === 'transfer-sync'"
         :logged-in="!!store.user"
       />
-      <div
-        v-else-if="activeTab === 'hidden' || activeTab === 'recycle'"
-        class="empty-state feature-placeholder"
-      >
-        <EmptyIllustration />
-        <h3>{{ activeTab === "hidden" ? "隐藏空间" : "回收站" }}暂未接入</h3>
-        <p>
-          当前 BaiduPCS-Rust
-          内核暂未提供{{
-            activeTab === "hidden" ? "隐藏空间" : "回收站列表与还原"
-          }}接口，待上游内核支持后接入。
-        </p>
-        <a-button @click="selectNavTab('all')">返回全部文件</a-button>
-      </div>
-      <template v-else-if="isFileTab">
+      <FileRecycleView
+        v-else-if="activeTab === 'recycle'"
+        :logged-in="!!store.user"
+      />
+      <template v-else>
         <FileToolbar
           :logged-in="!!store.user"
           :loading="loading"
           :applied-search="appliedSearch"
           :selected-count="selected.length"
-          :single-file-selected="chosen.length === 1 && chosen[0]?.isdir === 0"
+          :selected-file-size="selectedFileSize"
           :sort="sort"
           :desc="desc"
           :grid="grid"
@@ -596,7 +531,6 @@ watch(
           @more="showMore"
           @download="download"
           @batch-share="batchPaths = chosen.map(f => f.path)"
-          @move="beginEdit('move')"
           @delete="deleteSelected"
           @select-sort="selectSort"
           @update:grid="grid = $event"
@@ -621,27 +555,23 @@ watch(
           class="file-list-viewport"
           @contextmenu.prevent="showContext($event)"
         >
-          <a-spin :spinning="loading" class="file-spin"
-            ><div
-              v-if="!folderDraft && !shown.length && !loading && !error"
+          <div class="file-spin" :class="{ 'file-refreshing': refreshing }">
+            <div
+              v-if="!folderDraft && !files.length && !loading && !error"
               class="empty-state"
             >
               <EmptyIllustration />
               <h3>
                 {{ appliedSearch ? "没有找到相关文件" : "这里还没有文件" }}
               </h3>
-              <p>
-                {{
-                  category
-                    ? "当前已加载文件中没有此类型，可继续加载更多文件"
-                    : "点击上传，或将文件拖到这里"
-                }}
-              </p>
+              <p>点击上传，或将文件拖到这里</p>
             </div>
             <FileGridView
+              :renaming="renaming?.fs_id"
               v-else-if="grid"
-              :files="shown"
-              :selected="selected"
+              :refreshing="refreshing"
+              :files="files"
+              :selected="selectedSet"
               :all-checked="allChecked"
               :has-more="hasMore"
               @toggle-all="toggleAll"
@@ -653,18 +583,22 @@ watch(
               <template v-if="folderDraft" #draft>
                 <NewFolderDraft grid :busy="folderDraft.busy" @submit="createFolder" @cancel="cancelFolder" />
               </template>
+              <template v-if="renaming" #rename>
+                <FileRenameInput :file="renaming" :busy="saving" @save="rename" @cancel="renaming = null" />
+              </template>
             </FileGridView>
             <FileListView
+              :renaming="renaming?.fs_id"
               v-else
-              :files="shown"
-              :selected="selected"
+              :refreshing="refreshing"
+              :files="files"
+              :selected="selectedSet"
               :all-checked="allChecked"
               :has-more="hasMore"
               :logged-in="!!store.user"
               :applied-search="appliedSearch"
               :sort="sort"
               :desc="desc"
-              :categories="categories"
               :column-widths="columnWidths"
               :resizing-column="resizingColumn"
               :column-minimums="columnMinimums"
@@ -678,6 +612,7 @@ watch(
               @share-row="rowAction($event, beginShare)"
               @download-row="rowAction($event, download)"
               @delete-row="rowAction($event, deleteSelected)"
+              @rename-row="beginRename"
               @contextmenu="showContext"
               @start-column-resize="startColumnResize"
               @resize-column-with-keyboard="resizeColumnWithKeyboard"
@@ -685,19 +620,23 @@ watch(
               <template v-if="folderDraft" #draft>
                 <NewFolderDraft :busy="folderDraft.busy" @submit="createFolder" @cancel="cancelFolder" />
               </template>
+              <template v-if="renaming" #rename>
+                <FileRenameInput :file="renaming" :busy="saving" @save="rename" @cancel="renaming = null" />
+              </template>
             </FileListView>
-            <div v-if="hasMore" class="load-more">
+            <div v-if="refreshing" class="file-loading" role="status">
+              <img :src="loadingRing" width="30" height="30" alt="" />
+              文件加载中...
+            </div>
+            <div v-else-if="hasMore" class="load-more">
               <a-button
                 :loading="loading"
                 :disabled="!!pendingSort"
-                @click="
-                  page++;
-                  load(false);
-                "
+                @click="load(false)"
                 >加载更多</a-button
               >
             </div>
-          </a-spin>
+          </div>
         </div>
       </template>
       <div v-if="dragging" class="drop-overlay">
@@ -714,25 +653,8 @@ watch(
       :items="menuItems"
       @close="closeContext"
     />
-    <a-modal :open="details.length > 0" title="详细信息" :footer="null" @cancel="details = []">
-      <template v-if="details.length === 1 && details[0]">
-        <p>名称：{{ details[0].server_filename }}</p>
-        <p style="overflow-wrap: anywhere">网盘路径：{{ details[0].path }}</p>
-        <p>类型：{{ details[0].isdir ? '文件夹' : '文件' }}</p>
-        <p v-if="!details[0].isdir">大小：{{ bytes(details[0].size) }}</p>
-        <p v-if="details[0].server_mtime">修改时间：{{ new Date(details[0].server_mtime * 1000).toLocaleString() }}</p>
-      </template>
-      <p v-else>已选择 {{ details.filter(f => !f.isdir).length }} 个文件、{{ details.filter(f => f.isdir).length }} 个文件夹</p>
-    </a-modal>
+    <FileActionDialog v-if="dialog" v-bind="dialog" @close="closeDialog" @refresh="load()" />
     <BatchShareDialog v-if="batchPaths.length" :paths="batchPaths" @close="batchPaths = []" />
-    <FileEditModal
-      :mode="edit"
-      :value="input"
-      :saving="saving"
-      @update:value="input = $event"
-      @save="saveEdit"
-      @cancel="edit = null"
-    />
     <FileDeleteDialog
       :open="deletePaths.length > 0"
       :busy="deleting"

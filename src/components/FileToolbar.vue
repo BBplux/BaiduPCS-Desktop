@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { bytes } from "../api";
 import sortCheck from "../assets/official/controls/sort-check.svg";
+import FileActionTip from "./FileActionTip.vue";
 import Icon from "./Icon.vue";
 
 defineProps<{
@@ -7,7 +9,7 @@ defineProps<{
   loading: boolean;
   appliedSearch: string;
   selectedCount: number;
-  singleFileSelected: boolean;
+  selectedFileSize?: number;
   sort: string;
   desc: boolean;
   grid: boolean;
@@ -19,13 +21,16 @@ const emit = defineEmits<{
   share: [];
   download: [];
   batchShare: [];
-  move: [];
   delete: [];
   more: [event: MouseEvent];
   selectSort: [key: string, desc?: boolean];
   "update:grid": [value: boolean];
   refresh: [];
 }>();
+
+function downloadSize(size: number) {
+  return bytes(size).replace(" ", "").replace(/([KMGT])B$/, "$1");
+}
 
 const sortFields = [
   { key: "name", label: "按文件名" },
@@ -51,30 +56,29 @@ const sortDirections = [
     <a-button :disabled="!loggedIn || !!appliedSearch" @click="emit('mkdir')"
       ><Icon name="folder-plus" :size="16" />新建文件夹</a-button
     >
-    <div class="toolbar-space" />
-    <div
-      v-if="selectedCount"
-      class="selection-actions file-selection-actions"
-      aria-label="选中文件操作"
-    >
-      <button type="button" title="分享" aria-label="分享" @click="emit('share')">
-        <Icon name="file-row-share" :size="16" /><span v-if="singleFileSelected">分享</span>
-      </button>
-      <button v-if="selectedCount > 1" type="button" title="批量分享" aria-label="批量分享" @click="emit('batchShare')">
-        <Icon name="batch-share" :size="16" />
-      </button>
-      <button title="下载" @click="emit('download')">
-        <Icon name="download" :size="17" />
-      </button>
-      <button title="移动到" @click="emit('move')">
-        <Icon name="move" :size="17" />
-      </button>
-      <button title="删除" @click="emit('delete')">
-        <Icon name="trash" :size="17" />
-      </button>
-      <button type="button" title="更多" aria-haspopup="menu" @click="emit('more', $event)">
-        <Icon name="more" :size="18" />
-      </button>
+    <div class="file-action-space">
+      <div
+        v-if="selectedCount"
+        class="selection-actions file-selection-actions"
+        :class="{ multiple: selectedCount > 1 }"
+        aria-label="选中文件操作"
+      >
+        <FileActionTip text="分享"><button type="button" aria-label="分享" @click="emit('share')">
+          <Icon name="file-row-share" :size="16" /><span class="action-label">分享</span>
+        </button></FileActionTip>
+        <FileActionTip v-if="selectedCount > 1" text="批量分享"><button type="button" aria-label="批量分享" @click="emit('batchShare')">
+          <Icon name="batch-share" :size="16" /><span class="action-label">批量分享</span>
+        </button></FileActionTip>
+        <FileActionTip text="下载"><button aria-label="下载" @click="emit('download')">
+          <Icon name="download" :size="17" /><span class="action-label">下载<span v-if="selectedFileSize !== undefined" class="download-size">({{ downloadSize(selectedFileSize) }})</span></span>
+        </button></FileActionTip>
+        <FileActionTip text="删除"><button aria-label="删除" @click="emit('delete')">
+          <Icon name="trash" :size="17" /><span class="action-label">删除</span>
+        </button></FileActionTip>
+        <FileActionTip text="更多"><button type="button" aria-label="更多" aria-haspopup="menu" @click="emit('more', $event)">
+          <Icon name="more" :size="18" />
+        </button></FileActionTip>
+      </div>
     </div>
     <a-dropdown
       :trigger="['hover', 'click']"
@@ -83,10 +87,10 @@ const sortDirections = [
     >
       <button
         class="view-control"
-        title="排序"
+        aria-label="排序"
         :disabled="!loggedIn || !!appliedSearch"
       >
-        <Icon name="sort" :size="16" />
+        <FileActionTip text="排序"><span class="sort-tip-target"><Icon name="sort" :size="16" /></span></FileActionTip>
       </button>
       <template #overlay>
         <a-menu :selected-keys="[sort, desc ? 'desc' : 'asc']">
@@ -117,30 +121,28 @@ const sortDirections = [
       ></template>
     </a-dropdown>
     <div class="view-switch" aria-label="文件视图">
-      <button
-        title="列表视图"
+      <FileActionTip text="列表"><button
+        aria-label="列表视图"
         :aria-pressed="!grid"
         :class="{ active: !grid }"
         @click="emit('update:grid', false)"
       >
         <Icon name="list" :size="16" />
-      </button>
-      <button
-        title="网格视图"
+      </button></FileActionTip>
+      <FileActionTip text="图标"><button
+        aria-label="网格视图"
         :aria-pressed="grid"
         :class="{ active: grid }"
         @click="emit('update:grid', true)"
       >
         <Icon name="grid" :size="16" />
-      </button>
+      </button></FileActionTip>
     </div>
-    <button
-      class="view-control"
-      title="刷新文件列表"
+    <FileActionTip text="刷新"><button
+      class="file-list-refresh"
+      aria-label="刷新文件列表"
       :disabled="!loggedIn || loading"
       @click="emit('refresh')"
-    >
-      <Icon name="refresh" :size="18" />
-    </button>
+    /></FileActionTip>
   </div>
 </template>

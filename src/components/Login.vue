@@ -5,7 +5,7 @@ import { useDisk } from "../store";
 import { call } from "../api";
 import Icon from "./Icon.vue";
 const store = useDisk(),
-  tab = ref("official"),
+  tab = ref("qr"),
   cookies = ref(""),
   busy = ref(false),
   qr = ref(""),
@@ -18,16 +18,6 @@ function stop() {
   clearInterval(timer);
   timer = undefined;
   generation++;
-}
-async function official() {
-  busy.value = true;
-  try {
-    await call("auth:official");
-  } catch (e) {
-    message.error((e as Error).message);
-  } finally {
-    busy.value = false;
-  }
 }
 async function cookieLogin() {
   busy.value = true;
@@ -68,10 +58,11 @@ async function generate() {
           message.success("登录成功");
         } else if (result.status === "expired" || result.status === "failed") {
           stop();
-          qrStatus.value = "二维码已失效，请点击刷新";
+          qrStatus.value = result.message || "二维码已失效，请点击刷新";
         } else if (result.status === "scanned")
           qrStatus.value = "已扫码，请在手机上确认";
       } catch (e) {
+        if (epoch !== generation) return;
         stop();
         qrStatus.value = (e as Error).message;
       } finally {
@@ -79,15 +70,16 @@ async function generate() {
       }
     }, 2000);
   } catch (e) {
-    qrStatus.value = (e as Error).message;
+    if (epoch === generation) qrStatus.value = (e as Error).message;
   } finally {
-    busy.value = false;
+    if (epoch === generation) busy.value = false;
   }
 }
 watch(
   () => [store.loginOpen, tab.value],
   () => {
     stop();
+    busy.value = false;
     if (store.loginOpen && tab.value === "qr") generate();
     if (!store.loginOpen) cookies.value = "";
   },
@@ -104,35 +96,9 @@ onUnmounted(stop);
     class="login-modal"
   >
     <div class="login-panel">
-      <h2>
-        {{
-          tab === "official"
-            ? "账号密码登录"
-            : tab === "qr"
-              ? "扫码登录"
-              : "Cookie 登录"
-        }}
-      </h2>
+      <h2>{{ tab === "qr" ? "扫码登录" : "Cookie 登录" }}</h2>
       <div class="login-method-content">
-        <template v-if="tab === 'official'">
-          <div class="official-login-intro">
-            <Icon name="user" :size="34" />
-            <p>使用百度账号登录</p>
-            <span>在百度官方页面输入账号密码并完成验证</span>
-          </div>
-          <a-button
-            type="primary"
-            block
-            :loading="busy"
-            :disabled="store.backend.state !== 'ready'"
-            @click="official"
-            >打开百度官方登录</a-button
-          >
-          <p class="hint">
-            完成网页验证后请停留在网盘页面，验证文件访问权限后会自动返回。若未返回，可改用扫码登录。
-          </p>
-        </template>
-        <template v-else-if="tab === 'qr'">
+        <template v-if="tab === 'qr'">
           <p class="scan-instruction">
             请使用 <span>百度网盘 App</span> 扫码登录
           </p>
@@ -173,13 +139,6 @@ onUnmounted(stop);
         </p>
       </div>
       <nav class="login-methods" aria-label="登录方式">
-        <button
-          :class="{ active: tab === 'official' }"
-          :aria-pressed="tab === 'official'"
-          @click="tab = 'official'"
-        >
-          <Icon name="user" :size="16" />账号登录
-        </button>
         <button
           :class="{ active: tab === 'qr' }"
           :aria-pressed="tab === 'qr'"

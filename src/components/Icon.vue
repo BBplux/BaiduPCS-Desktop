@@ -38,12 +38,15 @@ const masked = new Set([
   "trash",
   "more",
   "edit",
+  "file-row-rename",
   "move",
   "list",
   "grid",
   "row-location",
+  "row-open",
   "row-pause",
   "row-play",
+  "row-retry",
 ]);
 const images: Record<string, string> = {
   "settings-caption": "controls/settings-caption",

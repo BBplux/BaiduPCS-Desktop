@@ -162,7 +162,7 @@ async function choose() {
         <img :src="aboutLogo" width="68" height="68" alt="" />
         <h3>{{ productName }}</h3>
         <p><span v-if="bitness">({{ bitness }}位) </span>版本：{{ clientVersion }}</p>
-        <p>BaiduPCS-Rust：{{ store.backend.version && store.backend.version !== 'unknown' ? store.backend.version : '版本未知' }}</p>
+        <p>BaiduPCS-Go：{{ store.backend.version && store.backend.version !== 'unknown' ? store.backend.version : '版本未知' }}</p>
       </section>
     </main>
   </div>

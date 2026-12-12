@@ -89,7 +89,7 @@
   font-weight: 600;
 }
 .search-input {
-  margin-left: 8px;
+  margin-left: 0;
   max-width: none;
   height: 32px;
   border: 0 !important;
@@ -130,15 +130,16 @@
 .toolbar-space {
   flex: 1;
 }
-.icon-button {
+.global-header .icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 0;
+  border-radius: 8px;
   background: transparent;
-  color: #8690a2;
-  padding: 6px;
-}
-.icon-button:hover {
-  background: #f2f6fb;
-  border-radius: 4px;
 }
 /* Personal allFile: 7037 → ListStatusBar294 → BreadCrumbs236/1234. */
 .breadcrumb {
@@ -232,8 +233,27 @@
   overflow: auto;
   padding: 0 32px 0;
 }
-.file-spin > .ant-spin-container {
+.file-list-viewport .file-refreshing {
+  position: relative;
   height: 100%;
+}
+.file-loading {
+  position: absolute;
+  top: max(84px, calc(40% + 3px));
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #495366;
+  font-size: 14px;
+  line-height: 20px;
+}
+.recycle-loading {
+  padding-bottom: 10px;
+  align-items: center;
+  justify-content: center;
 }
 .file-table {
   width: 100%;

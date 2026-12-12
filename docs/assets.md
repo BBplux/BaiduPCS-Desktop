@@ -13,9 +13,11 @@
 | 个人网盘下载/上传空态                      | `57.js` 模块 3338 的 downloadingEmpty→2889、uploadingEmpty→3339；个人页面 7049/7067 引用它们                         | 灰色 JPG、96px；下载当前运行截图及既有上传完成截图均吻合                                                      |
 | 企业页空态（不用于本客户端）               | `87.js` 模块 7064 →6575；`93.js` 模块7159→6572                                                                       | 上次误用的蓝色 PNG 已移除                                                                                     |
 | 工具栏上传、新建、下载、开始、暂停、删除等 | 模块1834的资源映射及2119工具栏配置；4567的 transferBtnTheme 使用16px SVG mask、currentColor                          | `controls/` 原 SVG + CSS mask，继承按钮状态颜色，保留按钮交互                                                 |
-| 任务行暂停/开始、查看位置、清除记录        | 5816/5790样式 →2037/2036、2549、1759                                                                                 | 32px原画布保留自带留白；清除图标16px居中；正常图形为黑色，悬停背景由任务按钮承担                              |
+| 任务行暂停/开始/重试、查看位置、清除记录、打开文件        | 5816/5790样式 →2037/2036/2562、2549、1759、3355                                                                                 | 32px原画布保留自带留白；清除图标16px居中；正常图形为黑色，悬停背景由任务按钮承担                              |
 | 排序、列表、网格                           | SortBtn 2244→CSS2172→2173（16px）；视图切换CSS2176→1874/1875                                                         | 对应 SVG，取代库图标                                                                                          |
 | 搜索                                       | renderer中搜索组件1679使用 u-icon-search；CSS1067映射E689，字体1069                                                  | 官方 union-design-icons 字体，仅使用已确认的搜索字形                                                          |
+| 个人回收站 | 参考最新版个人回收站客户端模式：工具栏操作、刷新、行操作和空站分别引用专用资源 | `controls/recycle-*.svg`；工具栏与行操作 16px，刷新图形 14px、按钮 28px，空态插画 96px。空站隐藏工具栏，不展示会员推广。 |
+| 文件列表右上角刷新 | 参考最新版文件工具栏的刷新控件（2519、1920），对照文件页截图 | `file-list-refresh.svg` 自带边框，28×28；悬停和按下分别叠加 `#f5f7fa` 和 `#f1f3f8`，与搜索栏导航刷新分开。 |
 | 后退、刷新及菜单                           | 7030的baseIconBtn配置2350–2361；4659的icon-ver-more引用2167–2169                                                     | 30px画布及原始正常、悬停、按下、禁用资源；前进也使用其独立的2354–2357资源                                     |
 | 左侧首页、传输                             | 7030 navConf首页引用4666；4675传输状态样式3522/4680/4688/4696                                                        | 首页28px；传输正常、悬停、按下、选中分别使用对应资源                                                          |
 | 标签栏标识                                 | renderer模块27 首页标签 icon→431                                                                                     | 独立透明SVG，不使用EXE图标                                                                                    |
@@ -23,7 +25,7 @@
 | 窗口与EXE图标                              | main.js Windows图标工厂引用 static/logo_win.ico；另检查本机已安装 BaiduNetdisk.exe 与 BaiduNetdiskUnite.exe 的图标组 | 保留完整ICO多尺寸帧。官方EXE图标本来就有白底板，不能将其用作侧栏或悬浮窗图标                                  |
 | Windows托盘                                | 本机BaiduNetdisk.exe的APPSMALL_ICON、ONLINE_ICON的16×16 RGBA完全相同，且与static/online_icon.ico像素哈希一致         | 解码原生16×16帧为tray.png；不再由256px EXE图标缩小。Electron直接读取ICO在本机返回256px，因此使用已核对的PNG帧 |
 
-文件夹/文档图标的分类选择保持不变。官方图片按原始字节导入，只有托盘原帧解码为 PNG，无缩放或重绘。资源权属和SHA-256见 [official-assets-manifest.json](official-assets-manifest.json)；详细来源与选择记录保留在本地参考资料中。
+参考最新版 Windows 客户端，`src/utils/fileType.ts` 集中维护文件图标与类型列。更新时按 UFileIcon 的匹配顺序核对后缀，保留首次匹配（如 chm → code），再从常规 80px 画布组核对同名 SVG 和哈希，包括 ic_fcb.svg、ic_pand.svg。列表、详情和排序按末尾后缀显示类型，例如 md文件；图标单独按分组选择，例如 md → ic_code.svg。SVG 按仓库约定使用 LF 换行，清单记录入库文件的 SHA-256；更新后执行 `npm run check:assets`。其他图片按原始字节导入，只有托盘原帧解码为 PNG，无缩放或重绘。资源权属和SHA-256见 [official-assets-manifest.json](official-assets-manifest.json)；详细来源与选择记录保留在本地参考资料中。
 
 ## 尚未确认的部位
 
@@ -86,17 +88,41 @@
 
 分享记录行内的复制和取消按钮使用 `share-row-{copy,cancel}.svg`。对照个人分享页悬停态，沿用分享工具栏的图形轮廓，改为行内深色，移除取消图标的外围白边；16px 图像独立于按钮文字行高。
 
-个人分享页提取码旁的闭眼睫毛和睁眼瞳孔，依据最新版个人分享列表的显示、隐藏状态重绘为 `share-eye-hidden.svg` 和 `share-eye-visible.svg`，表头与行内共用。有效期菜单复用 `sort-check.svg` 表示当前选项。
+个人分享页提取码旁的闭眼睫毛和睁眼瞳孔，依据最新版个人分享列表的显示、隐藏状态重绘为 `share-eye-hidden.svg` 和 `share-eye-visible.svg`，用于表头。行内改用参考最新版个人分享列表提取码控件的四个 SVG（`share-row-eye-*.svg`），按收起、展开各取常态和悬停态；更新时核对这四个状态的背景图及其 12px 渲染尺寸。有效期菜单复用 `sort-check.svg` 表示当前选项。
+
+“全部”列表的文件行悬停时，删除右侧的重命名按钮使用 `controls/file-row-rename.svg`，保留 `controls/edit.svg` 原路径，将画布扩至 16px，viewBox 从 (-1.6, -1.6) 开始，让外框四边保留透明间距。参考最新版 Windows 客户端，更新时核对方框内的 I 形笔画、13px 图形、32px 按钮及“重命名”提示。
 
 “全部”列表的行内和右上角分享按钮共用 `controls/file-row-share.svg`：对照最新版 Windows 客户端的行悬停及选中状态核对三节点轮廓，使用匹配的矢量资源，以 16px 单色遮罩渲染。更新时核对下载按钮左侧的三节点图标，网格卡片不使用此资源。
 
 “全部”的选中工具栏与列表行共用现有的 `more` 三点图标。对照最新版客户端，选区非空时才显示工具栏三点；按钮菜单与文件右键菜单分别排列命令。
 选中多项时，工具栏在普通分享右侧显示独立的批量分享按钮，使用最新版客户端对应的 `controls/batch-share.svg`。
 
-文件导航末尾的自定义按钮使用最新版对应的 `controls/nav-customize-{normal,hover,pressed}.svg`，画布为 24px。分类和功能之间的分隔线高 14px，选中标签下方的指示线固定为 20 × 4px。
+文件导航末尾的自定义按钮使用最新版对应的 `controls/nav-customize-{normal,hover,pressed}.svg`，画布为 24px。分类和功能之间的分隔线高 14px，选中标签下方的指示线固定为 20 × 4px。 自定义菜单复选框使用 `controls/nav-option-{checked,unchecked}.svg`；更新时核对参考最新版 Windows 文件导航菜单的勾选、未勾选图形，均按 16px 显示。固定项沿用勾选图，整行降低透明度。
+
+“全部”列表、网格加载采用参考最新版文件加载控件的 `controls/file-loading.png`（72 帧 APNG，30px 画布）；更新时核对“文件加载中...”上方圆环及 6px 间距。回收站按截图复用相同圆环，32px 画布，无文字，独立资源引用尚未确认。
 
 “我的分享”整页加载使用最新版的蓝色渐变圆环动图 `controls/content-loading.gif`，以 32px 画布居中显示在导航下方；追加分页时保留列表。
 
 主窗口右上角菜单只保留设置、退出。设置复用最新版菜单的 `controls/settings.png`；退出使用对应的 `exitGroup` 字形轮廓 `controls/main-menu-exit.svg`。
 
 设置「关于」正文使用最新版对应的 `brand/about.png`，以 68px 居中显示，和侧栏「关于」分类图标区分。
+
+### Wails 窗口与托盘图标
+
+`main.go` 将 `build/appicon/logo.ico` 的完整多尺寸资源传给应用窗口，用于运行中的任务栏按钮；`build/appicon/tray.ico` 的 16×16 原帧只传给 `SetupTray`。更新时分别核对上表的 Windows 窗口与通知区域来源，不要用托盘帧生成大图。此处不负责安装包或固定快捷方式的图标。
+
+个人回收站的文件名列在桌面模式使用 44×44px 图标画布。普通文件夹单独使用 `file-types/recycle-folder.svg`（`homeFolderIcon` → `cd69`），保留 SVG 内部留白；不套用通用文件图标的 150% 放大。
+
+回收站行内「还原」「删除」使用个人页 `.is-client` 的两张专用遮罩（`recycle-row-restore.svg`、`recycle-row-delete.svg`），图形 16px、点击区域 32px；默认 `#030b1a`、悬停底色 `#e8ebf2`。选中行与未选中行均在悬停或键盘聚焦时显示单项按钮。
+
+搜索框左侧的导航按钮和右侧主菜单：按钮与状态图共用 30×30px 画布，导航按钮间距及刷新到搜索框间距均为 8px；悬停和按下背景由对应图像提供，不叠加按钮底色。
+
+主窗口三个系统按钮按 Windows 标题栏截图的线形绘制，最大化和还原分别呈现；不使用普通操作按钮的悬停图或手形指针。个人文件列表行操作图标悬停保持深色，32px 按钮的悬停/按下背景为 `#e8ebf2` / `#ccd4df`。文件操作提示使用上方深色气泡（500ms）；列表文件名使用独立白色提示（1s、最多四行）；搜索栏历史导航按钮不显示气泡。
+
+传输页右上角「传输设置」复用 `controls/settings-transfer.svg`。更新时对照最新版 Windows 传输页按钮：圆圈内左右分别为向上、向下箭头，按钮内使用 14px 画布。
+
+### 文件更多菜单的弹窗
+
+参考最新版 Windows 客户端的移动、复制、下载和详细信息窗口。`MoveFolderTree.vue` 和 `FileActionDialog.vue` 复用 FileIcon（移动和复制目录树与“全部”列表共用 32px 文件夹控件，仅裁剪名称）、工具栏的 folder-plus 和确认框的 E60A 关闭字形。路径选择按钮暂用已有 folder-outline，目录展开箭头和选中标记使用样式与文字；这些控件的原始资源尚未确认。更新时分别核对目录选中、展开以及下载路径选择状态。
+
+传输列表：失败任务的重试按钮使用 `controls/row-retry.svg`，已完成任务的打开文件按钮使用 `controls/row-open.svg`。更新时参考最新版 Windows 客户端的上传、下载对应状态，核对 `TransferRow.vue` 中的 32px 按钮、4px 间距、悬停和按下背景。

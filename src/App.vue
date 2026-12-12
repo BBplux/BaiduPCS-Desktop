@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { countTransferRoots } from "./transferEntries";
 import { computed, ref, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
@@ -6,6 +7,7 @@ import { useDisk } from "./store";
 import { bytes, call } from "./api";
 import menuExitIcon from "./assets/official/controls/main-menu-exit.svg";
 import menuSettingsIcon from "./assets/official/controls/settings.png";
+import CaptionControls from "./components/CaptionControls.vue";
 import Icon from "./components/Icon.vue";
 import Login from "./components/Login.vue";
 import GlobalSearch from "./components/GlobalSearch.vue";
@@ -29,7 +31,7 @@ async function restartBackend() {
 async function logout() {
   Modal.confirm({
     title: "退出当前账号？",
-    content: "传输将暂停，客户端和官方登录网页的会话将被清除。",
+    content: "传输将暂停，本客户端保存的账号登录信息将被清除。",
     okText: "退出账号",
     cancelText: "取消",
     onOk: async () => {
@@ -110,9 +112,9 @@ onUnmounted(() => unsubscribe?.());
     <router-view v-if="auxiliary" />
     <div v-else class="desktop-shell">
       <header class="titlebar">
-        <span class="product-name"
-          ><Icon name="cloud" :size="16" /> 网盘桌面</span
-        >
+        <span class="product-name">
+          <Icon name="cloud" :size="16" />首页
+        </span>
         <div class="title-spacer" />
         <a-dropdown
           v-if="store.user"
@@ -140,20 +142,7 @@ onUnmounted(() => unsubscribe?.());
         >
           <Icon name="user" />
         </button>
-        <span class="account-name">{{
-          store.user?.nickname || store.user?.username || "未登录"
-        }}</span
-        ><button title="最小化" @click="call('window:minimize')">
-          <Icon name="minus" :size="16" /></button
-        ><button title="最大化 / 还原" @click="call('window:maximize')">
-          <Icon name="max" :size="14" /></button
-        ><button
-          class="window-close"
-          title="关闭"
-          @click="call('window:close')"
-        >
-          <Icon name="window-close" :size="18" />
-        </button>
+        <CaptionControls />
       </header>
       <div class="global-header">
         <GlobalSearch />
@@ -197,7 +186,7 @@ onUnmounted(() => unsubscribe?.());
           placement="bottomRight"
           overlay-class-name="main-menu"
         >
-          <button class="icon-button" title="主菜单" aria-label="主菜单">
+          <button class="icon-button" aria-label="主菜单">
             <Icon name="menu" :size="20" />
           </button>
           <template #overlay
@@ -213,15 +202,15 @@ onUnmounted(() => unsubscribe?.());
         </a-dropdown>
       </div>
       <aside class="rail">
-        <router-link to="/files" class="rail-item" title="网盘"
+        <router-link to="/files" class="rail-item"
           ><Icon name="home" /><span>首页</span></router-link
         >
-        <router-link to="/transfers" class="rail-item" title="传输"
+        <router-link to="/transfers" class="rail-item"
           ><span class="rail-icon"
             ><Icon name="transfer" :size="24" /><i
               v-if="store.active.length"
               class="count"
-              >{{ store.active.length }}</i
+              >{{ countTransferRoots(store.active) }}</i
             ></span
           ><span>传输</span></router-link
         >

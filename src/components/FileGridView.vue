@@ -4,7 +4,9 @@ import FileIcon from "./FileIcon.vue";
 
 defineProps<{
   files: FileEntry[];
-  selected: number[];
+  refreshing: boolean;
+  renaming?: number;
+  selected: ReadonlySet<number>;
   allChecked: boolean;
   hasMore: boolean;
 }>();
@@ -23,20 +25,22 @@ const emit = defineEmits<{
       <a-checkbox
         aria-label="全选文件"
         :checked="allChecked"
-        :indeterminate="selected.length > 0 && !allChecked"
+        :indeterminate="selected.size > 0 && !allChecked"
+        :disabled="refreshing"
         @change="emit('toggleAll')"
       />
     </div>
     <span>文件名</span>
     <span class="selection-count">{{
-      selected.length
-        ? `已选中${selected.length}个文件/文件夹`
+      selected.size
+        ? `已选中${selected.size}个文件/文件夹`
         : `${hasMore ? "已加载前" : "已全部加载，共"}${files.length}个`
     }}</span>
   </div>
   <div
+    v-if="!refreshing"
     class="file-grid"
-    :class="{ 'has-selection': selected.length }"
+    :class="{ 'has-selection': selected.size }"
     @click.self="emit('clearSelection')"
   >
     <div v-if="$slots.draft" class="file-card"><slot name="draft" /></div>
@@ -44,7 +48,7 @@ const emit = defineEmits<{
       v-for="f in files"
       :key="f.fs_id"
       class="file-card"
-      :class="{ selected: selected.includes(f.fs_id) }"
+      :class="{ selected: selected.has(f.fs_id) }"
       tabindex="0"
       :aria-label="f.server_filename"
       @click="emit('toggle', f)"
@@ -63,12 +67,13 @@ const emit = defineEmits<{
         <div class="file-card-check" @click.stop @dblclick.stop @keydown.stop>
           <a-checkbox
             :aria-label="`选择 ${f.server_filename}`"
-            :checked="selected.includes(f.fs_id)"
+            :checked="selected.has(f.fs_id)"
             @change="emit('toggle', f)"
           />
         </div>
       </div>
-      <span class="file-card-name" :title="f.server_filename">{{
+      <slot v-if="renaming === f.fs_id" name="rename" />
+      <span v-else class="file-card-name" :title="f.server_filename">{{
         f.server_filename
       }}</span>
     </div>

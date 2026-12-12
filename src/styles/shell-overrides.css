@@ -30,10 +30,13 @@
   white-space: nowrap;
 }
 .titlebar .avatar {
-  width: 30px;
-  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 24px;
+  height: 24px;
   align-self: center;
-  margin: 0 8px 0 0;
+  margin: 0 2px 0 0;
   background: #e3eaf7;
   border: 1px solid #d6deec;
 }
@@ -171,8 +174,7 @@
 .file-filter:hover .file-nav-config-icon {
   background-image: url("../assets/official/controls/nav-customize-hover.svg");
 }
-.file-filter:active .file-nav-config-icon,
-.file-filter[aria-expanded="true"] .file-nav-config-icon {
+.file-filter:active .file-nav-config-icon {
   background-image: url("../assets/official/controls/nav-customize-pressed.svg");
 }
 .file-toolbar {
@@ -306,8 +308,37 @@
 .selection-actions button:hover {
   background: #f1f3f8;
 }
+.file-action-space {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  container: file-actions / inline-size;
+}
 .file-selection-actions {
   padding-inline: 1px;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+/* 按左右两组固定按钮之间的实际空间收起文字，多选时还要容纳批量分享。 */
+@container file-actions (width < 228px) {
+  .file-selection-actions .action-label { display: none; }
+}
+@container file-actions (width < 320px) {
+  .file-selection-actions.multiple .action-label { display: none; }
+}
+@container file-actions (width < 400px) {
+  .file-selection-actions.multiple .download-size { display: none; }
+}
+@container file-actions (width < 308px) {
+  .file-selection-actions .download-size { display: none; }
+}
+.file-selection-actions .action-label {
+  color: #566278;
+}
+.file-selection-actions > button:not(:last-child) {
+  gap: 4px;
+  padding-inline: 8px;
 }
 .file-selection-actions > button:first-child {
   padding-inline-start: 9px;
@@ -317,6 +348,33 @@
 }
 .file-selection-actions > button:hover {
   background: #f5f7fa;
+}
+.file-list-refresh {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent url("../assets/official/controls/file-list-refresh.svg") center / 28px auto no-repeat;
+}
+.file-list-refresh::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background-color: #f5f7fa;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  transition: opacity .2s ease, background-color .2s ease;
+}
+.file-list-refresh:hover:not(:disabled)::before {
+  opacity: 1;
+}
+.file-list-refresh:active:not(:disabled)::before {
+  background-color: #f1f3f8;
+  opacity: 1;
 }
 .view-control {
   width: 28px;
@@ -422,32 +480,49 @@
   color: #258aff;
 }
 .file-nav-config-panel {
-  min-width: 156px;
-  padding: 10px 14px;
-  background: #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-}
-.file-nav-config-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  box-sizing: border-box;
+  min-width: 176px;
+  padding: 4px;
+  background: white;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  box-shadow: 0 2px 16px 2px rgba(73, 83, 102, .16);
+  color: #030b1a;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
 }
 .file-nav-config-item {
+  position: relative;
   display: flex;
   align-items: center;
-  height: 28px;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 12px 10px;
+  border-radius: 6px;
   cursor: pointer;
   user-select: none;
+  transition: background-color .2s ease;
 }
-.file-nav-config-item .ant-checkbox-wrapper {
-  font-size: 13px;
-  color: #333333;
-}
-.file-nav-config-divider {
+.file-nav-config-item:hover:not(:has(:disabled)) { background: #f7f9fc; }
+.file-nav-config-item:has(:disabled) { opacity: .5; cursor: not-allowed; }
+.file-nav-config-item input {
+  position: absolute;
+  width: 1px;
   height: 1px;
-  background: #eef0f5;
-  margin: 10px 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.file-nav-config-item:has(:focus-visible) { outline: 2px solid #258aff; outline-offset: -2px; }
+.file-nav-check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: center / contain no-repeat url("../assets/official/controls/nav-option-unchecked.svg");
+}
+.file-nav-config-item input:checked + .file-nav-check {
+  background-image: url("../assets/official/controls/nav-option-checked.svg");
 }
 .feature-pane,
 .feature-pane-body {
@@ -579,50 +654,23 @@
 .share-table tbody tr.selected .check-cell .ant-checkbox-wrapper {
   opacity: 1;
 }
-.share-table .share-row-hover button {
-  box-sizing: border-box;
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  padding: 0;
-  line-height: 0;
-}
-.share-row-hover img {
-  display: block;
-  width: 16px;
-  height: 16px;
-}
-.share-row-hover button:hover:not(:disabled) {
-  background: #e8ebf1;
-  color: #030b1a;
-}
-.share-pwd-cell-inner {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
+.share-table .file-name-content { padding-right: 32px; }
+.share-row-hover { gap: 0; }
+.share-row-hover img { display: block; width: 16px; height: 16px; }
+.share-table thead:hover th { background: #f5f7fa; }
+.share-pwd-cell-inner { display: inline-flex; align-items: center; gap: 4px; }
 .share-row-eye {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: #818999;
-  font-size: 13px;
-  opacity: 0;
-  cursor: pointer;
+  width: 16px; height: 16px; padding: 2px; border: 0;
+  background: transparent center / 12px 12px no-repeat;
+  opacity: 0; cursor: pointer;
 }
-.share-table tbody tr:hover .share-row-eye,
-.share-table tbody tr:focus-within .share-row-eye {
-  opacity: 1;
-}
-.share-row-eye:hover {
-  color: #495366;
-}
+.share-table tr:hover .share-row-eye,
+.share-table tr:focus-within .share-row-eye,
+.share-row-eye.is-open { opacity: 1; }
+.share-row-eye { background-image: url("../assets/official/controls/share-row-eye-hidden.svg"); }
+.share-row-eye:hover { background-image: url("../assets/official/controls/share-row-eye-hidden-hover.svg"); }
+.share-row-eye.is-open { background-image: url("../assets/official/controls/share-row-eye-visible.svg"); }
+.share-row-eye.is-open:hover { background-image: url("../assets/official/controls/share-row-eye-visible-hover.svg"); }
 .feature-batch-actions button {
   padding: 0 10px;
   font-size: 12px;
@@ -685,9 +733,6 @@
 .share-pwd-value {
   cursor: pointer;
   letter-spacing: 0.5px;
-}
-.share-pwd-value:hover {
-  color: #258aff;
 }
 .share-validity-btn {
   border: 0;
@@ -967,9 +1012,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.feature-placeholder {
-  flex: 1;
 }
 
 .share-stat-cell {

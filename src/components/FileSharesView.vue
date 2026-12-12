@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useRowSelection } from "../composables/useRowSelection";
 import { computed, ref, watch } from "vue";
 import { message } from "ant-design-vue";
 import eyeHidden from "../assets/official/controls/share-eye-hidden.svg";
@@ -16,6 +17,7 @@ import copyIcon from "../assets/official/controls/share-toolbar-copy.svg";
 import cancelIcon from "../assets/official/controls/share-toolbar-cancel.svg";
 import exportIcon from "../assets/official/controls/share-toolbar-export.svg";
 import sortArrow from "../assets/official/controls/header-sort-active.svg";
+import FileActionTip from "./FileActionTip.vue";
 import FileIcon from "./FileIcon.vue";
 import EmptyIllustration from "./EmptyIllustration.vue";
 import FileContextMenu from "./FileContextMenu.vue";
@@ -32,10 +34,12 @@ const sortedRecords = computed(() => [...records.value].sort((a, b) => {
   if (!a.share_time || !b.share_time) return Number(!a.share_time) - Number(!b.share_time);
   return oldestFirst.value ? a.share_time - b.share_time : b.share_time - a.share_time;
 }));
-const selectedIds = ref<number[]>([]);
+const {
+  selected: selectedIds, selectedSet, allChecked, toggle: toggleRow, toggleAll, chosen: selectedRecords,
+} = useRowSelection(records, item => item.share_id);
 const loading = ref(false);
 const error = ref("");
-const page = ref(1);
+const page = ref(0);
 const hasMore = ref(false);
 const total = ref(0);
 const pendingCopy = ref<{ link: string; pwd: string } | null>(null);
@@ -125,34 +129,12 @@ function isPwdVisible(id: number) {
   return showPwdAll.value || revealedPwdIds.value.includes(id);
 }
 
-const selectedRecords = computed(() =>
-  records.value.filter((item) => selectedIds.value.includes(item.share_id)),
-);
-
-const allChecked = computed(
-  () =>
-    records.value.length > 0 &&
-    records.value.every((item) => selectedIds.value.includes(item.share_id)),
-);
-
-function toggleRow(item: ShareRecord) {
-  selectedIds.value = selectedIds.value.includes(item.share_id)
-    ? selectedIds.value.filter((id) => id !== item.share_id)
-    : [...selectedIds.value, item.share_id];
-}
-
-function toggleAll() {
-  selectedIds.value = allChecked.value
-    ? []
-    : records.value.map((item) => item.share_id);
-}
-
 function closeContext() {
   context.value = null;
 }
 
 function showContext(event: MouseEvent, item: ShareRecord) {
-  if (!selectedIds.value.includes(item.share_id)) {
+  if (!selectedSet.value.has(item.share_id)) {
     selectedIds.value = [item.share_id];
   }
   context.value = {
@@ -251,9 +233,11 @@ async function toggleShowPwdAll() {
 
 let loadGeneration = 0;
 async function load(reset = true) {
+  if (!reset && (loading.value || !hasMore.value)) return;
   const generation = ++loadGeneration;
   closeContext();
   if (!props.loggedIn) {
+    hasMore.value = false;
     loading.value = false;
     records.value = [];
     selectedIds.value = [];
@@ -263,11 +247,13 @@ async function load(reset = true) {
   loading.value = true;
   error.value = "";
   if (reset) {
-    page.value = 1;
+    page.value = 0;
+    hasMore.value = false;
     selectedIds.value = [];
   }
   try {
-    const data = await call("shares:list", { page: page.value });
+    const nextPage = page.value + 1;
+    const data = await call("shares:list", { page: nextPage });
     if (generation !== loadGeneration) return;
     const list = data.list;
     if (!Array.isArray(list) || list.some(item => !Number.isSafeInteger(item.share_id) || item.share_id <= 0)) {
@@ -275,6 +261,7 @@ async function load(reset = true) {
     }
     const combined = reset ? list : [...records.value, ...list];
     records.value = [...new Map(combined.map(item => [item.share_id, item])).values()];
+    page.value = nextPage;
     hasMore.value = Boolean(data?.has_more);
     total.value = data?.total || records.value.length;
   } catch (e) {
@@ -466,7 +453,7 @@ watch(
 );
 </script>
 <template>
-  <div v-if="loading && page === 1" class="feature-pane share-loading" role="status" aria-label="正在加载分享记录">
+  <div v-if="loading && page === 0" class="feature-pane share-loading" role="status" aria-label="正在加载分享记录">
     <img :src="loadingRing" width="32" height="32" alt="" />
   </div>
   <div v-else class="feature-pane share-page">
@@ -507,7 +494,7 @@ watch(
     </div>
     <div v-if="error" class="inline-error">
       {{ error }}
-      <a-button type="link" @click="load()">重试</a-button>
+      <a-button type="link" @click="load(page === 0)">重试</a-button>
     </div>
     <div class="file-list-viewport">
       <div class="file-spin">
@@ -549,7 +536,7 @@ watch(
                 <button
                   type="button"
                   class="share-pwd-toggle"
-                  :title="showPwdAll ? '隐藏提取码' : '显示提取码'"
+                  :aria-label="showPwdAll ? '隐藏提取码' : '显示提取码'"
                   @click="toggleShowPwdAll"
                 >
                   <span>提取码</span>
@@ -571,7 +558,7 @@ watch(
               v-for="item in sortedRecords"
               :key="item.share_id"
               :class="{
-                selected: selectedIds.includes(item.share_id),
+                selected: selectedSet.has(item.share_id),
                 'is-expired': isExpired(item),
               }"
               @click="toggleRow(item)"
@@ -579,13 +566,13 @@ watch(
             >
               <td class="check-cell" @click.stop>
                 <a-checkbox
-                  :checked="selectedIds.includes(item.share_id)"
+                  :checked="selectedSet.has(item.share_id)"
                   @change="toggleRow(item)"
                 />
               </td>
               <td>
                 <div class="file-name-content">
-                  <div class="file-name" :title="item.typical_path">
+                  <div class="file-name">
                     <FileIcon
                       folder-color="blue"
                       :name="shareName(item)"
@@ -593,14 +580,10 @@ watch(
                       :category="item.typical_category"
                       :size="36"
                     />
-                    <span class="share-title-text">{{ shareName(item) }}</span>
+                    <span class="share-title-text" :title="shareName(item)">{{ shareName(item) }}</span>
                   </div>
-                  <div class="file-hover-actions share-row-hover" @click.stop>
-                    <a-tooltip
-                      v-if="!isExpired(item)"
-                      title="复制链接"
-                      placement="top"
-                    >
+                  <div v-if="!selectedSet.has(item.share_id)" class="file-hover-actions share-row-hover" @click.stop>
+                    <FileActionTip v-if="!isExpired(item)" text="复制链接" :delay="0">
                       <button
                         type="button"
                         aria-label="复制链接"
@@ -609,8 +592,8 @@ watch(
                       >
                         <img :src="rowCopyIcon" alt="" />
                       </button>
-                    </a-tooltip>
-                    <a-tooltip title="取消分享" placement="top">
+                    </FileActionTip>
+                    <FileActionTip text="取消分享" :delay="0">
                       <button
                         type="button"
                         aria-label="取消分享"
@@ -618,7 +601,7 @@ watch(
                       >
                         <img :src="rowCancelIcon" alt="" />
                       </button>
-                    </a-tooltip>
+                    </FileActionTip>
                   </div>
                 </div>
               </td>
@@ -626,9 +609,6 @@ watch(
                 <div class="share-pwd-cell-inner">
                   <span
                     class="share-pwd-value"
-                    :title="
-                      isPwdVisible(item.share_id) ? '点击复制提取码' : undefined
-                    "
                     @click="
                       isPwdVisible(item.share_id)
                         ? copyPwdOnly(item)
@@ -644,12 +624,12 @@ watch(
                   <button
                     type="button"
                     class="share-row-eye"
-                    :title="
+                    :class="{ 'is-open': isPwdVisible(item.share_id) }"
+                    :aria-label="
                       isPwdVisible(item.share_id) ? '隐藏提取码' : '查看提取码'
                     "
                     @click="toggleRowPwd(item)"
                   >
-                    <img :src="isPwdVisible(item.share_id) ? eyeVisible : eyeHidden" class="pwd-eye-icon" alt="" />
                   </button>
                 </div>
               </td>
@@ -681,10 +661,7 @@ watch(
         <div v-if="hasMore" class="load-more">
           <a-button
             :loading="loading"
-            @click="
-              page++;
-              load(false);
-            "
+            @click="load(false)"
             >加载更多</a-button
           >
         </div>

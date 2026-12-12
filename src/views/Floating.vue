@@ -1,59 +1,20 @@
 <script setup lang="ts">
-import { ref, onUnmounted } from "vue";
+import { ref } from "vue";
 import { useDisk } from "../store";
 import { bytes, call } from "../api";
 import Icon from "../components/Icon.vue";
 const store = useDisk(),
   note = ref(""),
   drag = ref(false);
-let pointer:
-  | { id: number; x: number; y: number; target: HTMLElement; moved: boolean }
-  | undefined;
-let suppressDoubleClickUntil = 0;
 const report = (error: unknown) => {
   note.value = (error as Error).message;
 };
-function pointerDown(event: PointerEvent) {
-  if (
-    event.button !== 0 ||
-    (event.target as HTMLElement).closest(".floating-close")
-  )
-    return;
-  const target = event.currentTarget as HTMLElement;
-  target.setPointerCapture(event.pointerId);
-  pointer = {
-    id: event.pointerId,
-    x: event.screenX,
-    y: event.screenY,
-    target,
-    moved: false,
-  };
-  call("float:pointer", { phase: "start" }).catch(report);
-}
-function pointerMove(event: PointerEvent) {
-  if (!pointer || pointer.id !== event.pointerId) return;
-  if (Math.hypot(event.screenX - pointer.x, event.screenY - pointer.y) >= 4)
-    pointer.moved = true;
-  call("float:pointer", { phase: "move" }).catch(report);
-}
-function pointerEnd() {
-  if (!pointer) return;
-  const current = pointer;
-  pointer = undefined;
-  if (current.moved) suppressDoubleClickUntil = Date.now() + 400;
-  if (current.target.hasPointerCapture(current.id))
-    current.target.releasePointerCapture(current.id);
-  call("float:pointer", { phase: "end" }).catch(report);
-}
 function openMain() {
-  if (Date.now() >= suppressDoubleClickUntil)
-    call("window:show", {}).catch(report);
+  call("window:show", {}).catch(report);
 }
 function contextMenu() {
-  pointerEnd();
   call("float:menu").catch(report);
 }
-onUnmounted(pointerEnd);
 async function drop(event: DragEvent) {
   drag.value = false;
   try {
@@ -80,11 +41,6 @@ async function drop(event: DragEvent) {
     role="button"
     tabindex="0"
     title="拖动悬浮窗，双击打开主面板，右键打开菜单"
-    @pointerdown="pointerDown"
-    @pointermove="pointerMove"
-    @pointerup="pointerEnd"
-    @pointercancel="pointerEnd"
-    @lostpointercapture="pointerEnd"
     @dblclick="openMain"
     @keydown.enter.prevent="openMain"
     @keydown.space.prevent="openMain"

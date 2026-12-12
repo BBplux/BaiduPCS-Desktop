@@ -1,45 +1,31 @@
 {
   "name": "baidupcs-desktop",
   "productName": "网盘桌面",
-  "version": "0.1.3",
+  "version": "0.2.0-wails.1",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "description": "无广告的百度网盘第三方桌面客户端",
+  "description": "无广告的百度网盘第三方桌面客户端（Wails v3 + BaiduPCS-Go）",
   "author": "BaiduPCS-Desktop contributors",
   "homepage": "https://github.com/BBplux/BaiduPCS-Desktop",
   "repository": {
     "type": "git",
     "url": "https://github.com/BBplux/BaiduPCS-Desktop.git"
   },
-  "main": "electron/main.cjs",
   "scripts": {
-    "postinstall": "node node_modules/electron/install.js",
-    "dev": "node scripts/dev.mjs",
-    "licenses:generate": "node scripts/generate-third-party-notices.mjs",
-    "prebuild": "npm run licenses:generate",
+    "dev": "wails3 dev -port 5173",
+    "dev:web": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "lint": "eslint .",
-    "start": "electron .",
-    "test": "node --test tests/*.test.cjs",
-    "test:desktop": "node scripts/smoke.mjs",
-    "test:release": "node scripts/check-release.mjs",
-    "release:verify": "node scripts/verify-release.mjs",
-    "test:grid": "node scripts/run-electron-check.mjs . --grid-test",
-    "test:columns": "node scripts/run-electron-check.mjs . --columns-test",
-    "test:navigation": "node scripts/run-electron-check.mjs . --navigation-test",
-    "backend:prepare": "node scripts/prepare-backend.mjs",
-    "package": "npm run build && npm run package:win",
-    "package:win": "electron-builder --win --x64 --publish never --config.electronDist=node_modules/electron/dist",
-    "package:dir": "npm run build && electron-builder --win dir --publish never --config.electronDist=node_modules/electron/dist",
-    "format": "prettier --write src electron scripts tests *.json *.ts *.html docs/*.md README.md THIRD_PARTY_NOTICES.md",
-    "test:ui-style": "node scripts/run-electron-check.mjs . --ui-style-test",
-    "test:breadcrumb": "node scripts/run-electron-check.mjs . --breadcrumb-test",
-    "test:file-delete": "node scripts/run-electron-check.mjs . --file-delete-test",
-    "test:shares-transfer": "node scripts/run-electron-check.mjs . --shares-transfer-test"
+    "build:go": "npm run build && go build -o build/bin/BaiduPCS-Desktop.exe .",
+    "test:go": "go test ./internal/...",
+    "lint": "eslint src vite.config.ts",
+    "format": "prettier --write src *.json *.ts *.html",
+    "check:assets": "node scripts/check-assets.mjs",
+    "licenses:generate": "node scripts/generate-third-party-notices.mjs"
   },
   "dependencies": {
     "@ant-design/icons-vue": "7.0.1",
+    "@wailsio/runtime": "^3.1.0",
     "ant-design-vue": "4.2.6",
     "pinia": "4.1.0",
     "vue": "3.5.44",
@@ -49,8 +35,6 @@
     "@babel/parser": "7.29.12",
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-vue": "6.0.10",
-    "electron": "45.2.1",
-    "electron-builder": "26.18.0",
     "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.13.0",
     "globals": "^17.15.0",
@@ -60,51 +44,5 @@
     "vite": "8.3.5",
     "vue-eslint-parser": "^10.5.1",
     "vue-tsc": "3.3.14"
-  },
-  "build": {
-    "appId": "local.baidupan.desktop",
-    "productName": "网盘桌面",
-    "executableName": "BaiduPCS-Desktop",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**/*",
-      "electron/**/*",
-      "!electron/checks/**/*",
-      "package.json",
-      "LICENSE",
-      "NOTICE",
-      "THIRD_PARTY_NOTICES.md",
-      "licenses/**/*",
-      "docs/assets.md",
-      "docs/official-assets-manifest.json",
-      "!node_modules/**/*"
-    ],
-    "extraResources": [
-      {
-        "from": "vendor/backend",
-        "to": "backend"
-      }
-    ],
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "icon": "electron/assets/logo.ico",
-      "signExecutable": false
-    },
-    "nsis": {
-      "artifactName": "BaiduPCS-Desktop-${version}-win-${arch}-setup.${ext}",
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "shortcutName": "网盘桌面"
-    },
-    "portable": {
-      "artifactName": "BaiduPCS-Desktop-${version}-win-${arch}-portable.${ext}"
-    }
   }
 }

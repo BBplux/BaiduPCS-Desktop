@@ -1,0 +1,204 @@
+import type { DesktopEvent } from "./types";
+
+export function installDevMockBridge() {
+  const now = Math.floor(Date.now() / 1000);
+  const listeners = new Set<(event: DesktopEvent) => void>();
+  let recycleItems = [
+    {
+      fs_id: 7001,
+      path: "/旧文档/会议纪要.docx",
+      server_filename: "会议纪要.docx",
+      size: 184320,
+      isdir: 0,
+      left_time: 9,
+      server_ctime: now - 86400,
+      server_mtime: now - 86400,
+    },
+    {
+      fs_id: 7002,
+      path: "/临时素材包",
+      server_filename: "临时素材包",
+      size: 0,
+      isdir: 1,
+      left_time: 7,
+      server_ctime: now - 3 * 86400,
+      server_mtime: now - 3 * 86400,
+    },
+  ];
+
+  window.desktop = {
+    call: async (command: string, payload?: unknown) => {
+      switch (command) {
+        case "status":
+          return {
+            ok: true,
+            data: {
+              state: "ready",
+              error: "",
+              version: "dev-mock",
+              connection: "dev-mock",
+            },
+          };
+        case "directory:pick": return { ok: true, data: "D:\\Downloads" };
+        case "settings:get":
+          return {
+            ok: true,
+            data: {
+              downloadDir: "C:\\Users\\Test\\Downloads",
+              closeToTray: true,
+              floatEnabled: true,
+              startAtLogin: false,
+              autoResume: true,
+              confirmExit: true,
+              downloadConflict: "auto_rename",
+              uploadConflict: "auto_rename",
+            },
+          };
+        case "auth:user":
+          return {
+            ok: true,
+            data: {
+              uid: 123456,
+              username: "test_user",
+              nickname: "测试账号",
+              total_space: 2199023255552,
+              used_space: 107374182400,
+            },
+          };
+        case "files:list":
+          return {
+            ok: true,
+            data: {
+              list: [
+                {
+                  fs_id: 1,
+                  path: "/学习资料",
+                  server_filename: "学习资料",
+                  size: 0,
+                  isdir: 1,
+                  category: 6,
+                  server_mtime: now - 7200,
+                },
+                {
+                  fs_id: 2,
+                  path: "/架构设计说明书.pdf",
+                  server_filename: "架构设计说明书.pdf",
+                  size: 4823449,
+                  isdir: 0,
+                  category: 4,
+                  server_mtime: now - 3600,
+                },
+              ],
+              has_more: false,
+            },
+          };
+        case "shares:list":
+          return {
+            ok: true,
+            data: {
+              list: [
+                {
+                  share_id: 1001,
+                  fs_ids: [1],
+                  shortlink: "https://pan.baidu.com/s/1demoFolder",
+                  status: 0,
+                  public: 0,
+                  typical_category: -1,
+                  typical_path: "/学习资料",
+                  share_time: now - 86400 * 30,
+                  valid_days: null,
+                  expired_type: 1,
+                  expired_time: 0,
+                  last_expire_time: 0,
+                  view_count: 1617,
+                  download_count: 19,
+                  transfer_count: 34,
+                },
+                {
+                  share_id: 1002,
+                  fs_ids: [2],
+                  shortlink: "https://pan.baidu.com/s/1demoDoc",
+                  status: 0,
+                  public: 0,
+                  typical_category: 4,
+                  typical_path: "/架构设计说明书.pdf",
+                  share_time: now - 86400 * 2,
+                  valid_days: 7,
+                  expired_type: 0,
+                  expired_time: 5 * 86400,
+                  last_expire_time: now + 5 * 86400,
+                  view_count: 16,
+                  download_count: 2,
+                  transfer_count: 5,
+                },
+              ],
+              total: 2,
+              count: 2,
+              has_more: false,
+              page: 1,
+            },
+          };
+        case "transfers:list":
+          return {
+            ok: true,
+            data: {
+              tasks: [
+                {
+                  id: "tr-1",
+                  share_url: "https://pan.baidu.com/s/1coursePack",
+                  save_path: "/我的资源/课程",
+                  status: "completed",
+                  transferred_count: 12,
+                  total_count: 12,
+                  created_at: now - 3600,
+                  updated_at: now - 3500,
+                  file_name: "系统架构进阶课程合集",
+                },
+              ],
+              total: 1,
+            },
+          };
+        case "subscriptions:list":
+          return {
+            ok: true,
+            data: [
+              {
+                id: "sub-1",
+                name: "前端周刊资料同步",
+                share_url: "https://pan.baidu.com/s/1weeklyDocs",
+                targets: [{ kind: "netdisk", remote_path: "/订阅同步/前端周刊" }],
+                enabled: true,
+                link_invalid: false,
+                poll_config: { enabled: true, mode: "interval", interval_secs: 3600 },
+                created_at: new Date((now - 86400) * 1000).toISOString(),
+                updated_at: new Date(now * 1000).toISOString(),
+              },
+            ],
+          };
+        case "recycle:list":
+          return {
+            ok: true,
+            data: { list: recycleItems, has_more: false, page: 1 },
+          };
+        case "recycle:restore":
+        case "recycle:delete": {
+          const ids = ((payload as { fs_ids?: number[] })?.fs_ids || []);
+          recycleItems = recycleItems.filter((it) => !ids.includes(it.fs_id));
+          return { ok: true, data: { ok: true } };
+        }
+        case "recycle:clear":
+          recycleItems = [];
+          return { ok: true, data: { cleared: 2 } };
+        case "tasks:list":
+          return { ok: true, data: [] };
+        default:
+          return { ok: true, data: {} };
+      }
+    },
+    filePath: (file: File) => file.name,
+    on: (cb: (event: DesktopEvent) => void) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+  };
+}
