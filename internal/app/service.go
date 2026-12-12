@@ -203,6 +203,9 @@ func (s *DesktopService) dispatch(command string, raw json.RawMessage) (any, err
 		s.transfers.AutoResumeIfEnabled()
 		return user, nil
 
+	case "auth:avatar":
+		return s.pcs.CurrentAvatar(), nil
+
 	case "auth:user":
 		return s.pcs.CurrentUser()
 
@@ -466,27 +469,6 @@ func (s *DesktopService) dispatch(command string, raw json.RawMessage) (any, err
 	case "directory:open":
 		cfg := s.store.LoadSettings()
 		return "", OpenLocalDirectory(cfg.DownloadDir)
-
-	case "share-window:open":
-		p, err := decode[struct {
-			Paths       []string `json:"paths"`
-			FoldersOnly bool     `json:"foldersOnly"`
-		}](raw)
-		if err != nil {
-			return nil, err
-		}
-		if len(p.Paths) == 0 || len(p.Paths) > 100 {
-			return nil, errors.New("请选择 1 至 100 个文件或文件夹")
-		}
-		s.windows.OpenShare(p.Paths, p.FoldersOnly)
-		return nil, nil
-
-	case "share-window:selection":
-		return s.windows.GetShareSelection(), nil
-
-	case "share-window:close":
-		s.windows.CloseShare()
-		return nil, nil
 
 	case "shares:list":
 		p, _ := decode[struct {

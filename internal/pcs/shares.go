@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -132,6 +133,20 @@ func (c *Client) ListShares(page int) (*ShareListResult, error) {
 	return NormalizeSharePage(raw, page)
 }
 
+var sharePassword = regexp.MustCompile(`^[A-Za-z0-9]{4}$`)
+
+func shareOptions(period int, pwd string) (*baidupcs.ShareOption, error) {
+	switch period {
+	case 0, 1, 7, 30, 365:
+	default:
+		return nil, fmt.Errorf("不支持的分享有效期")
+	}
+	if pwd != "" && !sharePassword.MatchString(pwd) {
+		return nil, fmt.Errorf("提取码须为4位英文字母或数字")
+	}
+	return &baidupcs.ShareOption{Password: pwd, Period: period}, nil
+}
+
 func (c *Client) CreateShare(paths []string, period int, pwd string) (*CreateShareResult, error) {
 	p, _, err := c.PCS()
 	if err != nil {
@@ -148,14 +163,9 @@ func (c *Client) CreateShare(paths []string, period int, pwd string) (*CreateSha
 		}
 		clean = append(clean, cp)
 	}
-	switch period {
-	case 0, 1, 7, 30:
-	default:
-		period = 7
-	}
-	opt := &baidupcs.ShareOption{
-		Password: strings.TrimSpace(pwd),
-		Period:   period,
+	opt, err := shareOptions(period, pwd)
+	if err != nil {
+		return nil, err
 	}
 	s, pcsErr := p.ShareSet(clean, opt)
 	if pcsErr != nil {

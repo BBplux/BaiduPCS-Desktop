@@ -16,7 +16,6 @@ const router = createRouter({
     { path: "/files", component: Files },
     { path: "/transfers", component: Transfers },
     { path: "/settings", component: Settings },
-    { path: "/share", component: () => import("./views/ShareWindow.vue") },
     { path: "/float", component: Floating },
   ],
 });

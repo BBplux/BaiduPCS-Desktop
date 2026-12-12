@@ -182,9 +182,6 @@
   border-radius: 50%;
   background: #e8b74d;
 }
-.status-dot.ready {
-  background: #47bf97;
-}
 .status-dot.failed {
   background: #ef7474;
 }

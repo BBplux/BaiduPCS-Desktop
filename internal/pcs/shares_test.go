@@ -66,3 +66,22 @@ func TestParseCookieString(t *testing.T) {
 		t.Fatalf("unexpected bare BDUSS parse: %q %q", b2, c2)
 	}
 }
+
+func TestShareOptions(t *testing.T) {
+	for _, days := range []int{0, 1, 7, 30, 365} {
+		for _, code := range []string{"", "0aZ9"} {
+			opt, err := shareOptions(days, code)
+			if err != nil || opt.Period != days || opt.Password != code {
+				t.Fatalf("options changed: %d %q", days, code)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		days int
+		code string
+	}{{2, ""}, {7, "a!12"}, {30, "中文12"}, {365, "a23"}, {0, " abc1"}} {
+		if _, err := shareOptions(tc.days, tc.code); err == nil {
+			t.Errorf("accepted invalid options: %+v", tc)
+		}
+	}
+}

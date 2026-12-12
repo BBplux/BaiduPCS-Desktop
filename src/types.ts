@@ -225,6 +225,7 @@ export interface IpcContract {
   "float:menu": { payload?: undefined; result: void };
   "app:quit": { payload?: undefined; result: void };
   "auth:cookie": { payload: { cookies: string }; result: User };
+  "auth:avatar": { payload?: undefined; result: string };
   "auth:user": { payload?: undefined; result: User };
   "auth:qr": { payload?: undefined; result: QrGenerateResult };
   "auth:qr-status": { payload: { sign: string }; result: QrStatusResult };
@@ -288,9 +289,6 @@ export interface IpcContract {
   "directory:pick": { payload?: undefined; result: string };
   "directory:choose": { payload?: undefined; result: Settings };
   "directory:open": { payload?: undefined; result: string };
-  "share-window:open": { payload: { paths: string[]; foldersOnly: boolean }; result: void };
-  "share-window:selection": { payload?: undefined; result: { paths: string[]; foldersOnly: boolean } };
-  "share-window:close": { payload?: undefined; result: void };
   "shares:list": { payload?: { page?: number }; result: ShareListResult };
   "shares:create": {
     payload: { paths: string[]; period: number; pwd?: string };

@@ -11,6 +11,7 @@ export const useDisk = defineStore("disk", () => {
     error: "",
     version: "",
   });
+  const batchPaths = ref<string[]>([]), showShares = ref(false);
   const loginOpen = ref(false),
     directory = ref("/"),
     ready = ref(false);
@@ -81,6 +82,8 @@ export const useDisk = defineStore("disk", () => {
   }
   return {
     user,
+    batchPaths,
+    showShares,
     tasks,
     settings,
     backend,

@@ -15,23 +15,16 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
-type ShareSelection struct {
-	Paths       []string `json:"paths"`
-	FoldersOnly bool     `json:"foldersOnly"`
-}
-
 type WindowManager struct {
-	mu             sync.Mutex
-	app            *application.App
-	mainWin        *application.WebviewWindow
-	settingsWin    *application.WebviewWindow
-	floatWin       *application.WebviewWindow
-	shareWin       *application.WebviewWindow
-	store          *store.Store
-	shareSelection ShareSelection
-	quitting       bool
-	closeToTray    func() bool
-	onQuit         func()
+	mu          sync.Mutex
+	app         *application.App
+	mainWin     *application.WebviewWindow
+	settingsWin *application.WebviewWindow
+	floatWin    *application.WebviewWindow
+	store       *store.Store
+	quitting    bool
+	closeToTray func() bool
+	onQuit      func()
 }
 
 func NewWindowManager(a *application.App, st *store.Store, closeToTray func() bool, onQuit func()) *WindowManager {
@@ -52,8 +45,8 @@ func (wm *WindowManager) CreateMain() *application.WebviewWindow {
 		Name:           "main",
 		EnableFileDrop: true,
 		Title:          "网盘桌面",
-		Width:          1180,
-		Height:         760,
+		Width:          1100,
+		Height:         700,
 		MinWidth:       960,
 		MinHeight:      640,
 		Frameless:      true,
@@ -202,55 +195,6 @@ func (wm *WindowManager) SetFloatVisible(enabled bool) {
 	wm.mu.Lock()
 	wm.floatWin = win
 	wm.mu.Unlock()
-}
-
-func (wm *WindowManager) OpenShare(paths []string, foldersOnly bool) {
-	wm.mu.Lock()
-	wm.shareSelection = ShareSelection{
-		Paths:       append([]string(nil), paths...),
-		FoldersOnly: foldersOnly,
-	}
-	win := wm.shareWin
-	wm.mu.Unlock()
-	if win != nil {
-		win.Close()
-	}
-	win = wm.app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:          "share",
-		Title:         "链接分享",
-		Width:         560,
-		Height:        440,
-		DisableResize: true,
-		Frameless:     true,
-		URL:           "/#/share",
-	})
-	win.RegisterHook(events.Common.WindowClosing, func(_ *application.WindowEvent) {
-		wm.mu.Lock()
-		wm.shareWin = nil
-		wm.mu.Unlock()
-	})
-	wm.mu.Lock()
-	wm.shareWin = win
-	wm.mu.Unlock()
-}
-
-func (wm *WindowManager) GetShareSelection() ShareSelection {
-	wm.mu.Lock()
-	defer wm.mu.Unlock()
-	return ShareSelection{
-		Paths:       append([]string(nil), wm.shareSelection.Paths...),
-		FoldersOnly: wm.shareSelection.FoldersOnly,
-	}
-}
-
-func (wm *WindowManager) CloseShare() {
-	wm.mu.Lock()
-	win := wm.shareWin
-	wm.shareWin = nil
-	wm.mu.Unlock()
-	if win != nil {
-		win.Close()
-	}
 }
 
 func (wm *WindowManager) SetupTray(trayIcon []byte) {

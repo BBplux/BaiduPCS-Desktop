@@ -54,6 +54,8 @@ export function installDevMockBridge() {
               uploadConflict: "auto_rename",
             },
           };
+        case "auth:avatar":
+          return { ok: true, data: "" };
         case "auth:user":
           return {
             ok: true,

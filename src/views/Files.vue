@@ -12,12 +12,12 @@ import EmptyIllustration from "../components/EmptyIllustration.vue";
 import FileContextMenu from "../components/FileContextMenu.vue";
 import FileBreadcrumb from "../components/FileBreadcrumb.vue";
 import FileDeleteDialog from "../components/FileDeleteDialog.vue";
-import BatchShareDialog from "../components/BatchShareDialog.vue";
 import FileToolbar from "../components/FileToolbar.vue";
 import loadingRing from "../assets/official/controls/file-loading.png";
 import FileGridView from "../components/FileGridView.vue";
 import FileListView from "../components/FileListView.vue";
 import NewFolderDraft from "../components/NewFolderDraft.vue";
+import ShareDialog from "../components/ShareDialog.vue";
 import FileActionDialog from "../components/FileActionDialog.vue";
 import FileRenameInput from "../components/FileRenameInput.vue";
 import FileTopNav, { type FileNavKey } from "../components/FileTopNav.vue";
@@ -164,7 +164,11 @@ function rowAction(file: FileEntry, action: () => unknown) {
   action();
 }
 
-const batchPaths = ref<string[]>([]);
+function beginBatchShare() {
+  if (store.batchPaths.length) return message.info("请先关闭右下角的批量分享任务");
+  if (chosen.value.length > 500) return message.warning("一次最多创建500个分享链接");
+  store.batchPaths = chosen.value.map(f => f.path);
+}
 function showDialog(mode: "move" | "copy" | "details" | "download") {
   if (chosen.value.length) dialog.value = {mode, files: [...chosen.value]};
 }
@@ -193,16 +197,17 @@ const menuItems = computed(() => {
   const remove = { label: "删除", action: deleteSelected };
   const info = { label: "详细信息", action: () => showDialog("details") };
   const share = { label: "分享", action: beginShare };
+  const batch = chosen.value.length > 1 ? [{ label: "批量分享", action: beginBatchShare }] : [];
   const save = { label: "下载", action: download };
   if (anchor?.kind === "more") return [
     move, copy, ...rename, remove,
     ...(!appliedSearch.value ? [{ label: "新建文件夹", action: beginFolder }] : []),
-    info, share, save,
+    info, share, ...batch, save,
   ];
   return [
     ...(chosen.value.length === 1 && chosen.value[0]?.isdir
       ? [{ label: "打开", action: () => open(chosen.value[0]!) }] : []),
-    save, share, { ...remove, divider: true }, ...rename, move, copy, info,
+    save, share, ...batch, { ...remove, divider: true }, ...rename, move, copy, info,
   ];
 });
 
@@ -292,10 +297,11 @@ function navigate(dir: string) {
   store.navigateDirectory(dir);
 }
 
-async function beginShare() {
+const sharePaths = ref<string[]>([]);
+function beginShare() {
   if (!chosen.value.length) return;
-  try { await call("share-window:open", { paths: chosen.value.map(f => f.path), foldersOnly: chosen.value.every(f => !!f.isdir) }); }
-  catch (error) { message.error((error as Error).message); }
+  if (chosen.value.length > 100) return message.warning("请选择 1 至 100 个文件或文件夹");
+  sharePaths.value = chosen.value.map(f => f.path);
 }
 
 function open(f: FileEntry) {
@@ -472,6 +478,15 @@ watch(
   () => { dialog.value = null; load(); },
   { immediate: true },
 );
+watch(() => store.user?.uid, () => { sharePaths.value = []; });
+const shareRevision = ref(0);
+watch(() => store.showShares, show => {
+  if (!show) return;
+  store.showShares = false;
+  if (!visibleTabs.value.includes("shares")) visibleTabs.value.unshift("shares");
+  selectNavTab("shares");
+  shareRevision.value++;
+}, { immediate: true });
 </script>
 <template>
   <div class="files-page">
@@ -504,7 +519,7 @@ watch(
         </div>
       </template>
       <FileSharesView
-        v-else-if="activeTab === 'shares'"
+        v-else-if="activeTab === 'shares'" :key="shareRevision"
         :logged-in="!!store.user"
       />
       <FileTransferSyncView
@@ -530,7 +545,7 @@ watch(
           @share="beginShare"
           @more="showMore"
           @download="download"
-          @batch-share="batchPaths = chosen.map(f => f.path)"
+          @batch-share="beginBatchShare"
           @delete="deleteSelected"
           @select-sort="selectSort"
           @update:grid="grid = $event"
@@ -653,8 +668,8 @@ watch(
       :items="menuItems"
       @close="closeContext"
     />
+    <ShareDialog v-if="sharePaths.length" :paths="sharePaths" @close="sharePaths = []" />
     <FileActionDialog v-if="dialog" v-bind="dialog" @close="closeDialog" @refresh="load()" />
-    <BatchShareDialog v-if="batchPaths.length" :paths="batchPaths" @close="batchPaths = []" />
     <FileDeleteDialog
       :open="deletePaths.length > 0"
       :busy="deleting"
