@@ -6,7 +6,7 @@ import FileIcon from "./FileIcon.vue";
 
 defineProps<{
   items: ShareSubscriptionItem[];
-  selectedIds: string[];
+  selectedIds: ReadonlySet<string>;
   allChecked: boolean;
   loggedIn: boolean;
 }>();
@@ -36,15 +36,15 @@ function targetSummary(item: ShareSubscriptionItem) {
         <th class="check-cell">
           <a-checkbox
             :checked="allChecked"
-            :indeterminate="selectedIds.length > 0 && !allChecked"
+            :indeterminate="selectedIds.size > 0 && !allChecked"
             @change="emit('toggleAll')"
           />
         </th>
         <th class="name-cell">
           <div class="file-header-content">
             <span>订阅名称</span>
-            <span v-if="selectedIds.length" class="selection-count">
-              已选中{{ selectedIds.length }}条
+            <span v-if="selectedIds.size" class="selection-count">
+              已选中{{ selectedIds.size }}条
             </span>
             <span v-else-if="loggedIn" class="selection-count">
               已全部加载，共{{ items.length }}条
@@ -61,7 +61,7 @@ function targetSummary(item: ShareSubscriptionItem) {
         v-for="item in items"
         :key="item.id"
         :class="{
-          selected: selectedIds.includes(item.id),
+          selected: selectedIds.has(item.id),
           'is-expired': item.link_invalid,
         }"
         @click="emit('toggleRow', item)"
@@ -69,7 +69,7 @@ function targetSummary(item: ShareSubscriptionItem) {
       >
         <td class="check-cell" @click.stop>
           <a-checkbox
-            :checked="selectedIds.includes(item.id)"
+            :checked="selectedIds.has(item.id)"
             @change="emit('toggleRow', item)"
           />
         </td>

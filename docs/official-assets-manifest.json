@@ -329,44 +329,44 @@
     },
     {
       "destination": "src/assets/official/controls/upload.svg",
-      "entry": "1.js",
-      "moduleId": 2566,
+      "entry": "6780.js",
+      "moduleId": 142489,
       "sha256": "7a94fa5c5f1906906c08639622129e606744e97fde0c054afc458ca2316dde36"
     },
     {
       "destination": "src/assets/official/controls/download.svg",
-      "entry": "1.js",
-      "moduleId": 2567,
+      "entry": "6780.js",
+      "moduleId": 252528,
       "sha256": "1af06cce55bf0251ac8183ea2fc5409c480422d625cd39f4eca73981eabc82dd"
     },
     {
       "destination": "src/assets/official/controls/folder-plus.svg",
-      "entry": "1.js",
-      "moduleId": 1783,
-      "sha256": "3a5d2de69e8faa8b055ab5892ec522ddfa81c1399c5128ddc961ead19979aea2"
+      "entry": "8627.js",
+      "moduleId": 734430,
+      "sha256": "4869a3eb3f4e0f7317508a63b0c6f10e0eeff9f0fff91f763f5844eb947ed840"
     },
     {
       "destination": "src/assets/official/controls/pause.svg",
-      "entry": "68.js",
-      "moduleId": 2149,
+      "entry": "4658.js",
+      "moduleId": 261482,
       "sha256": "c5f7b216edfa131a8d9ceb9e137cabe4f559c7231a5f6aed0928046558c330d8"
     },
     {
       "destination": "src/assets/official/controls/play.svg",
-      "entry": "68.js",
-      "moduleId": 2150,
+      "entry": "4658.js",
+      "moduleId": 515912,
       "sha256": "046a24cc0354cb909eb9f7205c6921b380d98c9440d52147617f35ab3bf4d1ea"
     },
     {
       "destination": "src/assets/official/controls/trash.svg",
-      "entry": "1.js",
-      "moduleId": 1759,
+      "entry": "9853.js",
+      "moduleId": 760466,
       "sha256": "2031c3c08f9cd0aae3b143e1cd98c02dc71ae80410e82433f198de5d1792150c"
     },
     {
       "destination": "src/assets/official/controls/more.svg",
-      "entry": "1.js",
-      "moduleId": 2579,
+      "entry": "6780.js",
+      "moduleId": 880363,
       "sha256": "1b5c7940c6d6bcb1f6ded31baf2a1b798d1c02fe372fb174860f82b277dea826"
     },
     {
@@ -527,26 +527,26 @@
     },
     {
       "destination": "src/assets/official/controls/transfer.svg",
-      "entry": "45.js",
-      "moduleId": 3522,
-      "sha256": "d61af7d982da728de9c3bbda57d51a2cccf91c32ddfd55a6e72ae8f1a02acb41"
+      "entry": "8180.js",
+      "moduleId": 815883,
+      "sha256": "8f407c2ecc4d9cbb3344e304aa1e5d5235c6d55fd06dab29a3e56cdf796a1ce1"
     },
     {
       "destination": "src/assets/official/controls/transfer-hover.svg",
-      "entry": "45.js",
-      "moduleId": 4680,
+      "entry": "8180.js",
+      "moduleId": 4706,
       "sha256": "a2c37d2f5788bd64bda637d65e1bd45350b6e92782542f9efec7e735eff8d50c"
     },
     {
       "destination": "src/assets/official/controls/transfer-pressed.svg",
-      "entry": "45.js",
-      "moduleId": 4688,
+      "entry": "8180.js",
+      "moduleId": 28304,
       "sha256": "327588e5b0b7900d7b5c68eca930e496862b4a64840e9a536acf6d4ec83e14ab"
     },
     {
       "destination": "src/assets/official/controls/transfer-selected.svg",
-      "entry": "45.js",
-      "moduleId": 4696,
+      "entry": "8180.js",
+      "moduleId": 499536,
       "sha256": "cc5396928ec954a2e83cbbc5d95cd90481f901948414e70cb6b9e8b5dd6a5e6f"
     },
     {
@@ -687,9 +687,17 @@
       "sha256": "cdcfe891c01d64528eb9e1aa165ef731b69ee610705f901379a07f8fa93ba379"
     },
     {
+      "destination": "src/assets/official/controls/toolbar-share.svg",
+      "entry": "6780.js",
+      "moduleId": 797321,
+      "sha256": "bc23714dcde07f5cf7074d6731d0530db6367fdb2cb753d36b69242038e06d8b"
+    },
+    {
       "destination": "src/assets/official/controls/batch-share.svg",
       "evidence": "见 docs/assets.md 对应控件和状态说明",
-      "sha256": "80a4dfb6105d27fc3dec5f61ea140376f1f2ad796e9a5948aa3182f99ce82328"
+      "sha256": "80a4dfb6105d27fc3dec5f61ea140376f1f2ad796e9a5948aa3182f99ce82328",
+      "entry": "6780.js",
+      "moduleId": 831492
     },
     {
       "destination": "src/assets/official/controls/content-loading.gif",
@@ -782,6 +790,11 @@
       "sha256": "61ab76d0df7c090d0bb6c72be001941a13a82931422f6e532db926731ddf3d4a"
     },
     {
+      "destination": "src/assets/official/file-types/ic_polymer.svg",
+      "evidence": "见 docs/assets.md 对应控件和状态说明",
+      "sha256": "f19ffc752b3d6b49088ab68cfffb8b486040addbac35204d5eb2cf35902ca0d0"
+    },
+    {
       "destination": "src/assets/official/controls/file-list-refresh.svg",
       "entry": "47.js",
       "moduleId": 1920,
@@ -826,6 +839,101 @@
       "destination": "src/assets/official/file-types/recycle-folder.svg",
       "evidence": "参考最新版个人回收站文件名列 homeFolderIcon → cd69",
       "sha256": "f0a1e7493655dd3e2bbafbc5fa3a34525faecb6cd7baed75037dbb8f17e1ffe1"
+    },
+    {
+      "destination": "src/assets/official/float-menu/main.svg",
+      "evidence": "参考最新版悬浮窗右键菜单，见 docs/assets.md",
+      "sha256": "e2c6439adb4ff6ca7c7995af8a33736930e5d055261742ee08a3e2b5383a69a9"
+    },
+    {
+      "destination": "src/assets/official/float-menu/upload.svg",
+      "evidence": "参考最新版悬浮窗右键菜单，见 docs/assets.md",
+      "sha256": "fff5507f8362735912a95316253931cd658ac5afabe608215db8a6f439841382"
+    },
+    {
+      "destination": "src/assets/official/float-menu/resume.svg",
+      "evidence": "参考最新版悬浮窗右键菜单，见 docs/assets.md",
+      "sha256": "f4484bacf2d8e82ab12d8afd6e95ee9df71caa59087ed7214df96246428ca386"
+    },
+    {
+      "destination": "src/assets/official/float-menu/pause.svg",
+      "evidence": "参考最新版悬浮窗右键菜单，见 docs/assets.md",
+      "sha256": "1434b7e8606a9578a326bc371696fd203c848efe4a04f310d045e49a6eaf2665"
+    },
+    {
+      "destination": "src/assets/official/float-menu/hide.svg",
+      "evidence": "参考最新版悬浮窗右键菜单，见 docs/assets.md",
+      "sha256": "00a8dcfb9306189213b2fc1984843d618615f162df8164601e503033c6b4c5ca"
+    },
+    {
+      "destination": "src/assets/official/float-menu/settings.svg",
+      "evidence": "参考最新版悬浮窗右键菜单，见 docs/assets.md",
+      "sha256": "9d722ade0b78881b979b7b0bcb8e006024810aecbb483b62af94884d89309cd1"
+    },
+    {
+      "destination": "src/assets/official/float-menu/quit.svg",
+      "evidence": "参考最新版悬浮窗右键菜单，见 docs/assets.md",
+      "sha256": "9e9d7e61d9a532aef5f314aed77d26bdb0ed9333dbc9688efa26e1c7b8942d95"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/upload.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，见 docs/assets.md",
+      "sha256": "30215b1de8b572bc0ab48d562f8e993da40c60a0943ae9a6032b4aec250b2d2a"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/exit.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，见 docs/assets.md",
+      "sha256": "cc665d99651546b11b15c729de9d535fadefcbf18f6689e1e61f66712bc4c4eb"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/home.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，见 docs/assets.md",
+      "sha256": "74a63133ced33bbbed4b661b7e25e204b18e476791f7f799f957066be65aee62"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/home-20.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "8e7fb557d77158e7dc019b5e205cf5cc018f7124919ead20298630c3d14fa0c4"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/home-24.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "09873e044ee665ab05eb786ccf666b102cecea946dfda5fdc7e4174ab0902717"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/home-32.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "745a2d9fcec05df7b23af6191081511dede1cb319be23d85d22deceeb35bd4e3"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/upload-20.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "b993f0a2639bb13115ea03cee8623dde046b8e2e25eb5614fadfb3a2f8820b61"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/upload-24.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "f0d350b46dd9784f5d460ec9af1e7a77598d1b9a9396ba66029c5200e8d4c795"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/upload-32.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "da60fb1c6c213204ebb879d7398ebb07fe9faeae72a28990ff55d90baa43cad6"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/exit-20.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "8cc3b4e83e3a227d45bc70aa84454f3d01a8377a006e95b146c663bcdc78e082"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/exit-24.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "a1abb3e527fc149391974d80088865f89e3a2d3de410207884350c2b1aea5443"
+    },
+    {
+      "destination": "src/assets/official/tray-menu/exit-32.png",
+      "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
+      "sha256": "4a78558532630dfa6c9dc27bbcd3d0bcc5dd06ab3dc88da9e2d6ab56beb5212a"
     }
   ]
 }

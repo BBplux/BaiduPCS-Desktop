@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useDisk } from "../store";
-import { bytes, call } from "../api";
+import { call } from "../api";
+import { bytes } from "../utils/format";
 import Icon from "../components/Icon.vue";
 const store = useDisk(),
   note = ref(""),
@@ -12,8 +13,8 @@ const report = (error: unknown) => {
 function openMain() {
   call("window:show", {}).catch(report);
 }
-function contextMenu() {
-  call("float:menu").catch(report);
+function contextMenu({ clientX: x, clientY: y }: MouseEvent) {
+  call("float:menu", { x: Math.round(x), y: Math.round(y) }).catch(report);
 }
 async function drop(event: DragEvent) {
   drag.value = false;

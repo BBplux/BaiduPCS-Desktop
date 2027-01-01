@@ -3,13 +3,15 @@ import { computed, ref, watch, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import {
+  done,
   transferEntries,
   memberTasks,
   countTransferRoots,
   type TransferEntry,
-} from "../transferEntries";
+} from "../utils/transferTasks";
 import { useDisk } from "../store";
-import { bytes, call, done } from "../api";
+import { call } from "../api";
+import { bytes } from "../utils/format";
 import type { Task, TaskAction } from "../types";
 import transferSettingsIcon from "../assets/official/controls/settings-transfer.svg";
 import headerSortActive from "../assets/official/controls/header-sort-active.svg";

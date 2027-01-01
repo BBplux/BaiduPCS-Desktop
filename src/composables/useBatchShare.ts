@@ -1,6 +1,6 @@
 import { onScopeDispose, ref } from "vue";
 import { call } from "../api";
-import { shareClipboardText } from "../share-link";
+import { shareClipboardText } from "../utils/shareLink";
 import type { IpcContract } from "../types";
 import { copyText } from "../utils/clipboard";
 

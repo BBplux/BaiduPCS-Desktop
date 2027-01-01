@@ -2,8 +2,8 @@
 import { useRowSelection } from "../composables/useRowSelection";
 import { ref, watch } from "vue";
 import { message } from "ant-design-vue";
-import { bytes, call, DesktopError } from "../api";
-import { formatDateTime } from "../utils/format";
+import { call, DesktopError } from "../api";
+import { bytes, formatDateTime } from "../utils/format";
 import type { RecycleItem } from "../types";
 import FileContextMenu from "./FileContextMenu.vue";
 import recycleFolder from "../assets/official/file-types/recycle-folder.svg";

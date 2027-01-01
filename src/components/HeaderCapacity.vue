@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
-import { bytes } from "../api";
+import { bytes } from "../utils/format";
 
 const props = defineProps<{ used: number; total: number }>();
 const percent = computed(() => (Math.max(0, props.used) / props.total) * 100);

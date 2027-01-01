@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { bytes } from "../api";
+import { bytes } from "../utils/format";
 import sortCheck from "../assets/official/controls/sort-check.svg";
 import FileActionTip from "./FileActionTip.vue";
 import Icon from "./Icon.vue";
@@ -64,7 +64,7 @@ const sortDirections = [
         aria-label="选中文件操作"
       >
         <FileActionTip text="分享"><button type="button" aria-label="分享" @click="emit('share')">
-          <Icon name="file-row-share" :size="16" /><span class="action-label">分享</span>
+          <Icon name="toolbar-share" :size="16" /><span class="action-label">分享</span>
         </button></FileActionTip>
         <FileActionTip v-if="selectedCount > 1" text="批量分享"><button type="button" aria-label="批量分享" @click="emit('batchShare')">
           <Icon name="batch-share" :size="16" /><span class="action-label">批量分享</span>

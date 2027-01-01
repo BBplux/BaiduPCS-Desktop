@@ -1,31 +1,21 @@
-function pad2(n: number) {
-  return String(n).padStart(2, "0");
+import dayjs from "dayjs";
+
+export function bytes(value = 0, decimals = 1): string {
+  if (!Number.isFinite(value) || value <= 0) return "0 B";
+  const units = ["B", "KB", "MB", "GB", "TB"],
+    i = Math.min(4, Math.floor(Math.log(value) / Math.log(1024)));
+  return `${(value / 1024 ** i).toFixed(i > 0 ? decimals : 0)} ${units[i]}`;
 }
 
-function toDate(ts: number) {
-  if (!ts) return null;
-  const ms = ts > 1e12 ? ts : ts * 1000;
-  const d = new Date(ms);
-  return Number.isNaN(d.getTime()) ? null : d;
+function formatTimestamp(ts: number, pattern: string) {
+  if (!ts) return "-";
+  const date = ts > 1e12 ? dayjs(ts) : dayjs.unix(ts);
+  return date.isValid() ? date.format(pattern) : "-";
 }
 
-export function formatDateDot(seconds: number) {
-  const d = toDate(seconds);
-  if (!d) return "-";
-  return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
-
-export function formatDateYMD(seconds: number) {
-  const d = toDate(seconds);
-  if (!d) return "-";
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
-
-export function formatDateTime(ts: number) {
-  const d = toDate(ts);
-  if (!d) return "-";
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
+export const formatDateDot = (ts: number) => formatTimestamp(ts, "YYYY.MM.DD HH:mm");
+export const formatDateYMD = (ts: number) => formatTimestamp(ts, "YYYY-MM-DD");
+export const formatDateTime = (ts: number) => formatTimestamp(ts, "YYYY-MM-DD HH:mm");
 
 export function formatInterval(secs?: number) {
   if (!secs) return "每1小时";

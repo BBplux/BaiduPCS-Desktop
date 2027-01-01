@@ -6,7 +6,7 @@ import eyeHidden from "../assets/official/controls/share-eye-hidden.svg";
 import eyeVisible from "../assets/official/controls/share-eye-visible.svg";
 import loadingRing from "../assets/official/controls/content-loading.gif";
 import checkedIcon from "../assets/official/controls/sort-check.svg";
-import { shareClipboardText } from "../share-link";
+import { shareClipboardText } from "../utils/shareLink";
 import { call } from "../api";
 import { formatDateYMD } from "../utils/format";
 import { copyText } from "../utils/clipboard";
@@ -459,7 +459,7 @@ watch(
   <div v-else class="feature-pane share-page">
     <div class="share-top-bar">
       <span class="share-notice-text">
-        链接分享(分享失败超过1年以上的链接记录将被自动清理)
+        分享失败且超过1年的链接记录将自动清理；本页最多展示1万条记录
       </span>
       <div class="toolbar-space" />
       <div
@@ -575,10 +575,10 @@ watch(
                   <div class="file-name">
                     <FileIcon
                       folder-color="blue"
+                      :multiple="item.fs_ids.length > 1"
                       :name="shareName(item)"
                       :folder="item.typical_category === -1"
-                      :category="item.typical_category"
-                      :size="36"
+                      :size="40"
                     />
                     <span class="share-title-text" :title="shareName(item)">{{ shareName(item) }}</span>
                   </div>

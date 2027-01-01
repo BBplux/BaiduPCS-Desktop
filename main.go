@@ -26,7 +26,7 @@ var trayIcon []byte
 
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == desktopapp.RecycleVerificationFlag {
-		if err := desktopapp.RunRecycleVerification(); err != nil {
+		if err := desktopapp.RunBaiduPage(os.Args[1]); err != nil {
 			os.Exit(1)
 		}
 		return
@@ -80,7 +80,7 @@ func main() {
 	wailsApp.RegisterService(application.NewService(svc))
 
 	wm.CreateMain()
-	wm.SetupTray(trayIcon)
+	desktopapp.SetupTray(svc, trayIcon)
 	wailsApp.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
 		if st.LoadSettings().FloatEnabled {
 			wm.SetFloatVisible(true)

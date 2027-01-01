@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { sortFiles } from '../utils/fileSort';
 import { call } from '../api';
 import type { FileEntry } from '../types';
 import Icon from './Icon.vue';
@@ -32,13 +33,9 @@ async function read(dir:string) {
   loading.value.add(dir);
   failed.value.delete(dir);
   try {
-    const children: FileEntry[] = [];
-    for (let page=1; ; page++) {
-      const data = await call('files:list', {dir, page, order:'name', desc:false});
-      children.push(...data.list.filter(f => f.isdir && f.path !== dir && (f.path.slice(0,f.path.lastIndexOf('/')) || '/') === dir));
-      if (!data.has_more || !data.list.length) break;
-    }
-    folders.value.set(dir, children);
+    const list = await call('files:list', { dir });
+    const children = list.filter(f => f.isdir && f.path !== dir && (f.path.slice(0,f.path.lastIndexOf('/')) || '/') === dir);
+    folders.value.set(dir, sortFiles(children, "name", false));
   } catch (e) { failed.value.add(dir); emit('error', (e as Error).message); }
   finally { loading.value.delete(dir); }
 }

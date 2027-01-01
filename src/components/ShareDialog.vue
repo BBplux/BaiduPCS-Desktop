@@ -11,7 +11,7 @@ import {
 } from "vue";
 import { call } from "../api";
 import { useBatchShare } from "../composables/useBatchShare";
-import { shareAddress } from "../share-link";
+import { shareAddress } from "../utils/shareLink";
 import { copyText } from "../utils/clipboard";
 import { useShareOptions, periods } from "../composables/useShareOptions";
 const props = defineProps<{ paths: string[]; batch?: boolean }>();

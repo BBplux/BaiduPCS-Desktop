@@ -13,8 +13,8 @@ import (
 const RecycleVerificationFlag = "--recycle-verification"
 
 // Run the official page without registering any desktop services or sharing the
-// main window's WebView profile. Only Baidu handles sign-in and verification.
-func openRecycleVerification() error {
+// main window's WebView profile. Only Baidu handles recycle-bin verification.
+func openBaiduPage(flag string) error {
 	exe, err := os.Executable()
 	if err != nil {
 		return err
@@ -32,26 +32,31 @@ func openRecycleVerification() error {
 			time.Sleep(150 * time.Millisecond)
 		}
 	}()
-	cmd := exec.Command(exe, RecycleVerificationFlag)
+	cmd := exec.Command(exe, flag)
 	cmd.Env = append(os.Environ(), "FRONTEND_DEVSERVER_URL=", "BAIDUPCS_VERIFY_PROFILE="+profile)
 	if err := cmd.Run(); err != nil {
-		return errors.New("无法打开百度网盘验证窗口")
+		return errors.New("无法打开百度网盘安全验证窗口")
 	}
 	return nil
 }
 
-func RunRecycleVerification() error {
+func RunBaiduPage(flag string) error {
+	if flag != RecycleVerificationFlag {
+		return errors.New("不支持的验证窗口参数")
+	}
+	title := "百度网盘 · 登录与安全验证"
+	target := "https://pan.baidu.com/disk/main#/recyclebin/list"
 	profile := os.Getenv("BAIDUPCS_VERIFY_PROFILE")
 	if profile == "" {
-		return errors.New("缺少验证窗口配置")
+		return errors.New("缺少网页窗口配置")
 	}
 	a := application.New(application.Options{
-		Name:    "网盘桌面验证",
+		Name:    title,
 		Windows: application.WindowsOptions{WebviewUserDataPath: profile, AdditionalBrowserArgs: []string{"--inprivate"}},
 	})
 	a.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "百度网盘 · 登录与安全验证",
-		URL:   "https://passport.baidu.com/v2/?login&tpl=netdisk&u=" + url.QueryEscape("https://pan.baidu.com/disk/main#/recyclebin/list"),
+		Title: title,
+		URL:   "https://passport.baidu.com/v2/?login&tpl=netdisk&u=" + url.QueryEscape(target),
 		Width: 1100, Height: 740,
 	})
 	return a.Run()

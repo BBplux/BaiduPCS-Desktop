@@ -183,11 +183,16 @@ func (wm *WindowManager) SetFloatVisible(enabled bool) {
 		opts.Y = y
 	}
 	win = wm.app.Window.NewWithOptions(opts)
+	opts.Name, opts.Title, opts.URL = "float-menu", "悬浮窗菜单", "/#/float-menu"
+	opts.Width, opts.Height = menuWidth, menuHeight
+	opts.Hidden, opts.HideOnFocusLost, opts.HideOnEscape = true, true, true
+	menu := wm.app.Window.NewWithOptions(opts)
 	win.OnWindowEvent(events.Common.WindowDidMove, func(*application.WindowEvent) {
 		x, y := win.Position()
 		_ = wm.store.WriteJSON("floating-position.json", application.Point{X: x, Y: y})
 	})
 	win.RegisterHook(events.Common.WindowClosing, func(_ *application.WindowEvent) {
+		menu.Close()
 		wm.mu.Lock()
 		wm.floatWin = nil
 		wm.mu.Unlock()
@@ -195,32 +200,6 @@ func (wm *WindowManager) SetFloatVisible(enabled bool) {
 	wm.mu.Lock()
 	wm.floatWin = win
 	wm.mu.Unlock()
-}
-
-func (wm *WindowManager) SetupTray(trayIcon []byte) {
-	tray := wm.app.SystemTray.New()
-	if len(trayIcon) > 0 {
-		tray.SetIcon(trayIcon)
-	}
-	tray.SetTooltip("网盘桌面")
-	menu := wm.app.NewMenu()
-	menu.Add("打开主界面").OnClick(func(_ *application.Context) {
-		wm.ShowMain("/files")
-	})
-	menu.Add("传输列表").OnClick(func(_ *application.Context) {
-		wm.ShowMain("/transfers")
-	})
-	menu.Add("网盘设置").OnClick(func(_ *application.Context) {
-		wm.OpenSettings("startup")
-	})
-	menu.AddSeparator()
-	menu.Add("退出").OnClick(func(_ *application.Context) {
-		wm.Quit()
-	})
-	tray.SetMenu(menu)
-	tray.OnClick(func() {
-		wm.ShowMain("")
-	})
 }
 
 func (wm *WindowManager) Quit() {

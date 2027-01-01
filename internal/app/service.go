@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"path/filepath"
-	"runtime/debug"
 
 	"github.com/BBplux/BaiduPCS-Desktop/internal/pcs"
 	"github.com/BBplux/BaiduPCS-Desktop/internal/sharesync"
@@ -21,13 +20,12 @@ type CallResult struct {
 }
 
 type DesktopService struct {
-	app                     *application.App
-	store                   *store.Store
-	pcs                     *pcs.Client
-	transfers               *transfer.Manager
-	sync                    *sharesync.Manager
-	windows                 *WindowManager
-	floatResume, floatPause *application.MenuItem
+	app       *application.App
+	store     *store.Store
+	pcs       *pcs.Client
+	transfers *transfer.Manager
+	sync      *sharesync.Manager
+	windows   *WindowManager
 }
 
 func NewDesktopService(
@@ -38,7 +36,7 @@ func NewDesktopService(
 	sm *sharesync.Manager,
 	wm *WindowManager,
 ) *DesktopService {
-	s := &DesktopService{
+	return &DesktopService{
 		app:       a,
 		store:     st,
 		pcs:       client,
@@ -46,10 +44,6 @@ func NewDesktopService(
 		sync:      sm,
 		windows:   wm,
 	}
-	if a != nil && wm != nil {
-		s.setupFloatMenu()
-	}
-	return s
 }
 
 func (s *DesktopService) Emit(event map[string]any) {
@@ -81,30 +75,12 @@ func decode[T any](raw json.RawMessage) (T, error) {
 	return v, nil
 }
 
-func backendVersion() string {
-	if info, ok := debug.ReadBuildInfo(); ok {
-		for _, dep := range info.Deps {
-			if dep.Path != "github.com/qjfoidnh/BaiduPCS-Go" {
-				continue
-			}
-			if dep.Replace != nil {
-				dep = dep.Replace
-			}
-			if dep.Version != "" {
-				return dep.Version
-			}
-		}
-	}
-	return "unknown"
-}
-
 func (s *DesktopService) dispatch(command string, raw json.RawMessage) (any, error) {
 	switch command {
 	case "status", "backend:restart":
 		return map[string]any{
 			"state":      "ready",
 			"error":      "",
-			"version":    backendVersion(),
 			"connection": "wails-inproc",
 		}, nil
 
@@ -176,11 +152,33 @@ func (s *DesktopService) dispatch(command string, raw json.RawMessage) (any, err
 		}
 		return nil, nil
 
-	case "float:menu":
-		if s.windows != nil {
-			s.openFloatMenu()
+	case "tray:state":
+		return s.trayState(), nil
+
+	case "tray:action":
+		action, err := decode[string](raw)
+		if err != nil {
+			return nil, err
 		}
+		return nil, s.trayAction(action)
+
+	case "float:menu":
+		point, err := decode[application.Point](raw)
+		if err != nil {
+			return nil, err
+		}
+		s.windows.openFloatMenu(point)
 		return nil, nil
+
+	case "float:state":
+		return s.transferActions(), nil
+
+	case "float:action":
+		action, err := decode[string](raw)
+		if err != nil {
+			return nil, err
+		}
+		return nil, s.runFloatAction(action)
 
 	case "app:quit":
 		if s.windows != nil {
@@ -239,25 +237,21 @@ func (s *DesktopService) dispatch(command string, raw json.RawMessage) (any, err
 
 	case "files:list":
 		p, err := decode[struct {
-			Dir   string `json:"dir"`
-			Page  int    `json:"page"`
-			Order string `json:"order"`
-			Desc  bool   `json:"desc"`
+			Dir string `json:"dir"`
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.pcs.ListFiles(p.Dir, p.Page, p.Order, p.Desc)
+		return s.pcs.ListFiles(p.Dir)
 
 	case "files:search":
 		p, err := decode[struct {
-			Key  string `json:"key"`
-			Page int    `json:"page"`
+			Key string `json:"key"`
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.pcs.SearchFiles(p.Key, p.Page)
+		return s.pcs.SearchFiles(p.Key)
 
 	case "files:mkdir":
 		p, err := decode[struct {
@@ -614,7 +608,7 @@ func (s *DesktopService) dispatch(command string, raw json.RawMessage) (any, err
 		return map[string]any{"ok": true}, s.sync.DeleteSubscription(p.ID)
 
 	case "recycle:verify":
-		return nil, openRecycleVerification()
+		return nil, openBaiduPage(RecycleVerificationFlag)
 
 	case "recycle:list":
 		p, _ := decode[struct {

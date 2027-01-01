@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { bytes, call } from '../api';
+import { call } from "../api";
+import { bytes } from "../utils/format";
 import type { FileEntry } from '../types';
 import { entryType } from "../utils/fileType";
 import FileIcon from './FileIcon.vue';
@@ -49,13 +50,10 @@ async function calculate() {
   try {
     while (pending.length && !closed) {
       const dir = pending.pop()!;
-      for (let page = 1; ; page++) {
-        const data = await call('files:list', { dir, page, order: 'name', desc: false });
-        if (closed) return;
-        for (const entry of data.list) {
-          if (parent(entry.path) === dir) include(entry);
-        }
-        if (!data.has_more || !data.list.length) break;
+      const entries = await call('files:list', { dir });
+      if (closed) return;
+      for (const entry of entries) {
+        if (parent(entry.path) === dir) include(entry);
       }
     }
     if (!closed) totals.value = result;
@@ -67,7 +65,7 @@ onMounted(calculate);
 </script>
 <template>
   <div class="heading">
-    <FileIcon v-if="showIcon" :name="first.server_filename" :folder="!!first.isdir" :category="first.category" :size="24" />
+    <FileIcon v-if="showIcon" :name="first.server_filename" :folder="!!first.isdir" :size="24" />
     <span :class="{ placeholder: !showIcon }">{{ single ? first.server_filename : failed ? '计算失败' : counts }}</span>
   </div>
   <dl :class="{ multiple: !single }" :aria-busy="!totals && !failed">

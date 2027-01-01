@@ -76,7 +76,7 @@ async function confirm() {
     <FileDetails v-else-if="mode === 'details'" :files="files" />
     <template v-else>
       <div class="summary">
-        <FileIcon :name="first.server_filename" :folder="!!first.isdir" :category="first.category" :size="32" />
+        <FileIcon :name="first.server_filename" :folder="!!first.isdir" :size="32" />
         <span>{{ first.server_filename }}{{ single ? '' : ` 等${files.length}项` }}</span>
       </div>
       <button class="path" :disabled="busy" @click="pick">下载到：<span>{{ directory || '选择下载目录' }}</span><Icon name="folder-outline" :size="16" /></button>

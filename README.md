@@ -20,7 +20,7 @@ BaiduPCS-Desktop 可以管理网盘文件、上传下载文件夹、创建分享
 
 ### 账号与文件管理
 
-- **登录入口**：默认扫码，另有手动 Cookie 登录。账号密码网页自动回传尚未迁移；验证边界见[迁移状态](docs/migration-status.md)。
+- **登录入口**：默认扫码，另有手动 Cookie 登录。验证边界见[迁移状态](docs/migration-status.md)。
 - **文件浏览**：列表与网格视图、文件搜索、目录导航、前进后退、排序与列宽调整。
 - **文件操作**：新建目录、重命名、移动、复制和确认后移入回收站。回收站的[安全验证限制](docs/recycle-verification.md)已单独记录。
 
@@ -53,7 +53,7 @@ BaiduPCS-Desktop 可以管理网盘文件、上传下载文件夹、创建分享
 - **悬浮窗**：显示上传下载速度，整窗拖动、双击打开主窗口、右键菜单及拖入文件上传，可随时关闭。
 - **独立设置窗口**：修改后即时保存设置。主窗口默认尺寸为 1100 × 700 逻辑像素，悬浮窗会记住上次拖动的位置。
 
-当前分支仍在迁移中，功能列表不代表已完成端到端验收。已知限制见[迁移状态](docs/migration-status.md)，历史测试范围见[验证记录](docs/validation.md)。
+**v0.3.0 已完成 Wails v3 与 BaiduPCS-Go 架构迁移。** 已知限制见[迁移状态](docs/migration-status.md)，代码入口、后续计划及历史验收见[开发文档](docs/README.md)。
 
 ## 快速开始
 
@@ -68,11 +68,11 @@ npm run build   # 首次运行生成 Go 需要嵌入的 dist/；不生成安装�
 npm run dev
 ```
 
-如果安装后仍找不到 `wails3`，请将 `go env GOBIN` 对应目录（未设置时为 `go env GOPATH` 下的 `bin`）加入 PATH，并重新打开终端或启动终端的开发工具。此分支不再需要下载独立 Rust 内核。
+如果安装后仍找不到 `wails3`，请将 `go env GOBIN` 对应目录（未设置时为 `go env GOPATH` 下的 `bin`）加入 PATH，并重新打开终端或启动终端的开发工具。无需下载独立内核。
 
-### 使用目录式构建
+### 下载 Windows 版
 
-已获得构建目录时，运行其中的 `BaiduPCS-Desktop.exe`，并保留同目录下的全部文件。不要单独移动可执行文件。
+从 [GitHub Releases](https://github.com/BBplux/BaiduPCS-Desktop/releases/latest) 下载 Windows x64 安装包（`setup.exe`）或便携压缩包（`portable.zip`）。安装后从开始菜单打开，或解压后运行 `BaiduPCS-Desktop.exe`。两者均需要 WebView2。升级前请先处理旧版传输任务并退出旧客户端，勿假设旧任务可以跨版本续传。
 
 启动后点击登录入口，选择扫码或 Cookie 登录；登录后即可浏览文件并创建传输任务。
 
@@ -87,7 +87,7 @@ $env:BAIDUPCS_DATA_DIR = Join-Path $env:TEMP ("baidupcs-dev-" + [guid]::NewGuid(
 npm run dev
 ```
 
-日常只运行与改动相关的检查。`npm run build` 检查前端类型并构建资源；`npm run build:go` 额外生成桌面可执行文件。旧 Electron 分支的安装包、发布流程及历史验证记录不代表此分支已通过同样的验收。
+日常只运行与改动相关的检查。`npm run build` 检查前端类型并构建资源；`npm run build:go` 额外生成桌面可执行文件。正式发布使用 [Windows 工作流](.github/workflows/release.yml)：推送与 `package.json` 一致的版本标签后自动测试、打包、校验 SHA-256 并发布。手动触发仅构建。
 
 ## 技术栈与项目结构
 

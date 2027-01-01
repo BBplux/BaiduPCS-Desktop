@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ACTIVE_SPEED_STATUSES, bytes, done, progress, taskName } from "../api";
+import { bytes } from "../utils/format";
+import { done, progress, taskName, transferred, transferring, type TransferEntry } from "../utils/transferTasks";
 import type { Task, TaskAction } from "../types";
 import Icon from "./Icon.vue";
 import FileActionTip from "./FileActionTip.vue";
 import FileIcon from "./FileIcon.vue";
 
-import type { TransferEntry } from "../transferEntries";
 const props = defineProps<{
   task: TransferEntry;
   taskKey: string;
@@ -41,10 +41,6 @@ const statusNames: Record<string, string> = {
   scanning: "正在扫描",
   cancelled: "已取消",
 };
-
-const transferring = (t: Task) => ACTIVE_SPEED_STATUSES.includes(t.status);
-const transferred = (t: Task) =>
-  (t.kind === "download" ? t.downloaded_size : t.uploaded_size) || 0;
 
 const actionLabel = (t: Task) =>
   t.status === "failed" ? "重试" : t.status === "paused" ? "开始" : "暂停";

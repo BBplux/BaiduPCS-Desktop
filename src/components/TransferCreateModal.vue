@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { message } from "ant-design-vue";
-import { bytes, call } from "../api";
-import { parseShareText } from "../share-link";
+import { call } from "../api";
+import { bytes } from "../utils/format";
+import { useRowSelection } from "../composables/useRowSelection";
+import { parseShareText } from "../utils/shareLink";
 import type { SharedFileItem } from "../types";
 import FileIcon from "./FileIcon.vue";
 
@@ -18,7 +20,8 @@ const savePath = ref("/");
 const previewing = ref(false);
 const transferring = ref(false);
 const previewFiles = ref<SharedFileItem[]>([]);
-const selectedFsIds = ref<number[]>([]);
+const { selected: selectedFsIds, selectedSet, toggle } =
+  useRowSelection(previewFiles, file => file.fs_id);
 
 watch(
   () => props.open,
@@ -59,12 +62,6 @@ async function previewShare() {
   } finally {
     previewing.value = false;
   }
-}
-
-function togglePreviewFile(id: number) {
-  selectedFsIds.value = selectedFsIds.value.includes(id)
-    ? selectedFsIds.value.filter((x) => x !== id)
-    : [...selectedFsIds.value, id];
 }
 
 async function startTransfer() {
@@ -163,8 +160,8 @@ async function startTransfer() {
               class="preview-share-item"
             >
               <a-checkbox
-                :checked="selectedFsIds.includes(f.fs_id)"
-                @change="togglePreviewFile(f.fs_id)"
+                :checked="selectedSet.has(f.fs_id)"
+                @change="toggle(f)"
               />
               <FileIcon
                 :name="f.name || ''"

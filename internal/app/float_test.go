@@ -22,6 +22,23 @@ func TestFloatPlacement(t *testing.T) {
 		})
 	}
 }
+
+func TestFloatMenuPlacement(t *testing.T) {
+	area := application.Rect{X: -1280, Y: 30, Width: 1280, Height: 720}
+	for _, tc := range []struct{ x, y, wantX, wantY int }{
+		{-1200, 50, -1192, 58},
+		{-100, 50, -212, 58},
+		{-1200, 600, -1192, 462},
+		{-1, 749, -212, 462},
+		{-1300, 10, -1280, 30},
+	} {
+		x, y := menuPosition(area, tc.x, tc.y)
+		if x != tc.wantX || y != tc.wantY {
+			t.Errorf("cursor (%d,%d): got (%d,%d), want (%d,%d)", tc.x, tc.y, x, y, tc.wantX, tc.wantY)
+		}
+	}
+}
+
 func TestFloatActions(t *testing.T) {
 	for state, want := range map[string]string{"paused": "resume", "failed": "resume", "pending": "pause", "downloading": "pause", "cancelled": "", "completed": ""} {
 		if got := floatAction(state); got != want {

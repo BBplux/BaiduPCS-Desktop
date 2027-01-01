@@ -2,52 +2,32 @@ package pcs
 
 import (
 	"fmt"
-	"path/filepath"
-	"sort"
+	"path"
 	"strings"
 
 	"github.com/BBplux/BaiduPCS-Desktop/internal/store"
 	"github.com/qjfoidnh/BaiduPCS-Go/baidupcs"
 )
 
-func guessCategory(name string, isDir bool) int {
-	if isDir {
-		return 6
+func fileEntries(list baidupcs.FileDirectoryList) []FileEntry {
+	entries := make([]FileEntry, 0, len(list))
+	for _, f := range list {
+		if f == nil {
+			continue
+		}
+		entry := FileEntry{
+			FsID: f.FsID, Path: f.Path, ServerFilename: f.Filename,
+			Size: f.Size, ServerMtime: f.Mtime,
+		}
+		if f.Isdir {
+			entry.Isdir = 1
+		}
+		entries = append(entries, entry)
 	}
-	ext := strings.ToLower(filepath.Ext(name))
-	switch ext {
-	case ".mp4", ".mkv", ".avi", ".mov", ".wmv", ".flv", ".webm", ".m4v", ".ts", ".rmvb":
-		return 1
-	case ".mp3", ".flac", ".wav", ".aac", ".ogg", ".m4a", ".wma", ".ape":
-		return 2
-	case ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", ".ico", ".heic", ".psd", ".raw":
-		return 3
-	case ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".pdf", ".txt", ".md", ".csv", ".epub", ".wps":
-		return 4
-	case ".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".iso":
-		return 5
-	default:
-		return 6
-	}
+	return entries
 }
 
-func toFileEntry(f *baidupcs.FileDirectory) FileEntry {
-	isdir := 0
-	if f.Isdir {
-		isdir = 1
-	}
-	return FileEntry{
-		FsID:           f.FsID,
-		Path:           f.Path,
-		ServerFilename: f.Filename,
-		Size:           f.Size,
-		Isdir:          isdir,
-		Category:       guessCategory(f.Filename, f.Isdir),
-		ServerMtime:    f.Mtime,
-	}
-}
-
-func (c *Client) ListFiles(dir string, page int, order string, desc bool) (*FileListResult, error) {
+func (c *Client) ListFiles(dir string) ([]FileEntry, error) {
 	p, _, err := c.PCS()
 	if err != nil {
 		return nil, err
@@ -56,76 +36,17 @@ func (c *Client) ListFiles(dir string, page int, order string, desc bool) (*File
 	if err != nil {
 		return nil, err
 	}
-	if page < 1 {
-		page = 1
-	}
-
-	opts := &baidupcs.OrderOptions{
-		By:    baidupcs.OrderByName,
-		Order: baidupcs.OrderAsc,
-	}
-	switch order {
-	case "size":
-		opts.By = baidupcs.OrderBySize
-	case "time":
-		opts.By = baidupcs.OrderByTime
-	default:
-		opts.By = baidupcs.OrderByName
-	}
-	if desc {
-		opts.Order = baidupcs.OrderDesc
-	}
-
+	// The core returns the whole directory. The UI sorts it before paging.
+	opts := &baidupcs.OrderOptions{By: baidupcs.OrderByName, Order: baidupcs.OrderAsc}
 	rawList, pcsErr := p.FilesDirectoriesList(cleanDir, opts)
 	if pcsErr != nil {
 		return nil, fmt.Errorf("读取目录失败：%v", pcsErr)
 	}
 
-	entries := make([]FileEntry, 0, len(rawList))
-	for _, f := range rawList {
-		if f == nil {
-			continue
-		}
-		entries = append(entries, toFileEntry(f))
-	}
-
-	// Keep folders first, matching official client order.
-	sort.SliceStable(entries, func(i, j int) bool {
-		if entries[i].Isdir != entries[j].Isdir {
-			return entries[i].Isdir > entries[j].Isdir
-		}
-		var less bool
-		switch order {
-		case "size":
-			less = entries[i].Size < entries[j].Size
-		case "time":
-			less = entries[i].ServerMtime < entries[j].ServerMtime
-		default:
-			less = strings.ToLower(entries[i].ServerFilename) < strings.ToLower(entries[j].ServerFilename)
-		}
-		if desc {
-			return !less
-		}
-		return less
-	})
-
-	const pageSize = 100
-	start := (page - 1) * pageSize
-	if start >= len(entries) {
-		return &FileListResult{List: []FileEntry{}, HasMore: false}, nil
-	}
-	end := start + pageSize
-	hasMore := end < len(entries)
-	if end > len(entries) {
-		end = len(entries)
-	}
-	return &FileListResult{
-		List:    entries[start:end],
-		HasMore: hasMore,
-	}, nil
+	return fileEntries(rawList), nil
 }
 
-func (c *Client) SearchFiles(keyword string, page int) (*FileListResult, error) {
+func (c *Client) SearchFiles(keyword string) ([]FileEntry, error) {
 	p, _, err := c.PCS()
 	if err != nil {
 		return nil, err
@@ -134,33 +55,11 @@ func (c *Client) SearchFiles(keyword string, page int) (*FileListResult, error) 
 	if key == "" {
 		return nil, fmt.Errorf("请输入搜索内容")
 	}
-	if page < 1 {
-		page = 1
-	}
 	rawList, pcsErr := p.Search("/", key, true)
 	if pcsErr != nil {
 		return nil, fmt.Errorf("搜索文件失败：%v", pcsErr)
 	}
-	entries := make([]FileEntry, 0, len(rawList))
-	for _, f := range rawList {
-		if f != nil {
-			entries = append(entries, toFileEntry(f))
-		}
-	}
-	const pageSize = 100
-	start := (page - 1) * pageSize
-	if start >= len(entries) {
-		return &FileListResult{List: []FileEntry{}, HasMore: false}, nil
-	}
-	end := start + pageSize
-	hasMore := end < len(entries)
-	if end > len(entries) {
-		end = len(entries)
-	}
-	return &FileListResult{
-		List:    entries[start:end],
-		HasMore: hasMore,
-	}, nil
+	return fileEntries(rawList), nil
 }
 
 func (c *Client) Mkdir(dir, name string) error {
@@ -187,16 +86,7 @@ func (c *Client) Rename(remotePath, newName string) error {
 	if err != nil {
 		return err
 	}
-	valid, err := store.ValidateName(newName)
-	if err != nil {
-		return err
-	}
-	idx := strings.LastIndex(from, "/")
-	parent := "/"
-	if idx > 0 {
-		parent = from[:idx]
-	}
-	to, err := store.JoinRemote(parent, valid)
+	to, err := store.JoinRemote(path.Dir(from), newName)
 	if err != nil {
 		return err
 	}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { message } from "ant-design-vue";
+import { useRowSelection } from "../composables/useRowSelection";
 import { call } from "../api";
 import { copyText } from "../utils/clipboard";
 import type { ShareSubscriptionItem, ShareTransferTask } from "../types";
@@ -22,13 +23,11 @@ const transferSortDesc = ref(true);
 
 const transferModalOpen = ref(false);
 const transferTasks = ref<ShareTransferTask[]>([]);
-const selectedTransferIds = ref<string[]>([]);
 const loadingTransfers = ref(false);
 const transferError = ref("");
 
 const subModalOpen = ref(false);
 const subscriptions = ref<ShareSubscriptionItem[]>([]);
-const selectedSubIds = ref<string[]>([]);
 const loadingSubs = ref(false);
 const subsError = ref("");
 
@@ -69,75 +68,30 @@ const sortedTransfers = computed(() => {
   return list;
 });
 
-const selectedTransfers = computed(() =>
-  sortedTransfers.value.filter((t) => selectedTransferIds.value.includes(t.id)),
-);
-const allTransfersChecked = computed(
-  () =>
-    sortedTransfers.value.length > 0 &&
-    sortedTransfers.value.every((t) =>
-      selectedTransferIds.value.includes(t.id),
-    ),
-);
+const {
+  selected: selectedTransferIds, selectedSet: transferSet,
+  chosen: selectedTransfers, allChecked: allTransfersChecked,
+  toggle: toggleTransferRow, toggleAll: toggleAllTransfers,
+} = useRowSelection(sortedTransfers, task => task.id);
 
-const selectedSubs = computed(() =>
-  subscriptions.value.filter((s) => selectedSubIds.value.includes(s.id)),
-);
-const allSubsChecked = computed(
-  () =>
-    subscriptions.value.length > 0 &&
-    subscriptions.value.every((s) => selectedSubIds.value.includes(s.id)),
-);
-
-function toggleTransferRow(task: ShareTransferTask) {
-  selectedTransferIds.value = selectedTransferIds.value.includes(task.id)
-    ? selectedTransferIds.value.filter((id) => id !== task.id)
-    : [...selectedTransferIds.value, task.id];
-}
-
-function toggleAllTransfers() {
-  selectedTransferIds.value = allTransfersChecked.value
-    ? []
-    : sortedTransfers.value.map((t) => t.id);
-}
-
-function toggleSubRow(item: ShareSubscriptionItem) {
-  selectedSubIds.value = selectedSubIds.value.includes(item.id)
-    ? selectedSubIds.value.filter((id) => id !== item.id)
-    : [...selectedSubIds.value, item.id];
-}
-
-function toggleAllSubs() {
-  selectedSubIds.value = allSubsChecked.value
-    ? []
-    : subscriptions.value.map((s) => s.id);
-}
+const {
+  selected: selectedSubIds, selectedSet: subSet,
+  chosen: selectedSubs, allChecked: allSubsChecked,
+  toggle: toggleSubRow, toggleAll: toggleAllSubs,
+} = useRowSelection(subscriptions, item => item.id);
 
 function closeContext() {
   context.value = null;
 }
 
-function showTransferContext(event: MouseEvent, task: ShareTransferTask) {
-  if (!selectedTransferIds.value.includes(task.id)) {
-    selectedTransferIds.value = [task.id];
-  }
+function showContext(event: MouseEvent, { id }: ShareTransferTask | ShareSubscriptionItem) {
+  const selected = subTab.value === "transfer" ? selectedTransferIds : selectedSubIds;
+  if (!selected.value.includes(id)) selected.value = [id];
   context.value = {
     x: event.clientX,
     y: event.clientY,
     key: ++menuGeneration,
-    kind: "transfer",
-  };
-}
-
-function showSubContext(event: MouseEvent, item: ShareSubscriptionItem) {
-  if (!selectedSubIds.value.includes(item.id)) {
-    selectedSubIds.value = [item.id];
-  }
-  context.value = {
-    x: event.clientX,
-    y: event.clientY,
-    key: ++menuGeneration,
-    kind: "subscription",
+    kind: subTab.value,
   };
 }
 
@@ -488,7 +442,7 @@ watch(
           <TransferRecordTable
             v-else-if="sortedTransfers.length"
             :tasks="sortedTransfers"
-            :selected-ids="selectedTransferIds"
+            :selected-ids="transferSet"
             :all-checked="allTransfersChecked"
             :logged-in="loggedIn"
             :sort-desc="transferSortDesc"
@@ -498,7 +452,7 @@ watch(
             @cancel="cancelTransfer"
             @copy-url="copyUrl"
             @delete="askDeleteTransfers([$event])"
-            @contextmenu="showTransferContext"
+            @contextmenu="showContext"
           />
         </a-spin>
       </div>
@@ -525,7 +479,7 @@ watch(
           <SubscriptionTable
             v-else-if="subscriptions.length"
             :items="subscriptions"
-            :selected-ids="selectedSubIds"
+            :selected-ids="subSet"
             :all-checked="allSubsChecked"
             :logged-in="loggedIn"
             @toggle-all="toggleAllSubs"
@@ -533,7 +487,7 @@ watch(
             @trigger="triggerSub"
             @toggle-enable="toggleSub"
             @delete="askDeleteSubs([$event])"
-            @contextmenu="showSubContext"
+            @contextmenu="showContext"
           />
         </a-spin>
       </div>

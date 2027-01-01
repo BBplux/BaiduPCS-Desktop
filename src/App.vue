@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { countTransferRoots } from "./transferEntries";
+import { countTransferRoots } from "./utils/transferTasks";
 import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
@@ -22,7 +22,7 @@ let unsubscribe: (() => void) | undefined;
 const avatar = ref("");
 watch(() => store.user?.uid, () => {
   store.batchPaths = [];
-  store.showShares = false;
+  store.requestedTab = undefined;
 });
 watch(
   () => auxiliary.value ? undefined : store.user?.uid,
@@ -38,7 +38,7 @@ watch(
 );
 function viewShares() {
   store.batchPaths = [];
-  store.showShares = true;
+  store.requestedTab = "shares";
   void router.push("/files");
 }
 const connectionLabel = computed(() => {
@@ -79,6 +79,10 @@ onMounted(async () => {
   unsubscribe = window.desktop?.on(async (event) => {
     if (event.type === "navigate" && !auxiliary.value) {
       if (event.route === "/settings") await call("settings:open");
+      else if (event.route === "/recycle") {
+        store.requestedTab = "recycle";
+        await router.push("/files");
+      } else if (event.route === "/login") store.loginOpen = true;
       else router.push(event.route);
     }
     if (event.type === "settings") store.settings = event.settings;
@@ -228,7 +232,7 @@ onUnmounted(() => unsubscribe?.());
         >
         <router-link to="/transfers" class="rail-item"
           ><span class="rail-icon"
-            ><Icon name="transfer" :size="24" /><i
+            ><Icon name="transfer" /><i
               v-if="store.active.length"
               class="count"
               >{{ countTransferRoots(store.active) }}</i

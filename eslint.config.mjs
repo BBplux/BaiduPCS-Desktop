@@ -58,7 +58,7 @@ export default [
     },
   },
   {
-    files: ["electron/**/*.cjs", "scripts/**/*.cjs", "tests/**/*.cjs"],
+    files: ["scripts/**/*.cjs", "tests/**/*.cjs"],
     languageOptions: {
       sourceType: "commonjs",
       ecmaVersion: "latest",

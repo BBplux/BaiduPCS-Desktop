@@ -31,6 +31,7 @@ const masked = new Set([
   "upload",
   "download",
   "file-row-share",
+  "toolbar-share",
   "batch-share",
   "folder-plus",
   "pause",

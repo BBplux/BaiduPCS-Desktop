@@ -2,73 +2,8 @@
   height: 100%;
   display: flex;
 }
-.file-sidebar {
-  width: 170px;
-  flex-shrink: 0;
-  background: linear-gradient(180deg, #fff, #f5f7fb 10%, #f5f7fb);
-  border-right: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 12px 11px 20px 12px;
-}
-.file-sidebar h2 {
-  font-size: 12px;
-  font-weight: 400;
-  margin: 8px 12px 16px;
-  color: #818999;
-}
-.category-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-.category-list button {
-  height: 40px;
-  border: 0;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  border-radius: 12px;
-  color: #626d82;
-  text-align: left;
-  width: 147px;
-  font-size: 12px;
-}
-.category-list button:hover {
-  background: #f0f4fb;
-}
-.category-list button.active {
-  background: #eef9fe;
-  color: #06a7ff;
-  font-weight: 400;
-}
-.sidebar-bottom {
-  margin: auto 13px 0;
-  color: #a0a8b6;
-  font-size: 10px;
-}
-.sidebar-bottom p {
-  font-size: 11px;
-  color: #7f899b;
-  margin-bottom: 10px;
-}
-.space-track {
-  height: 4px;
-  background: #e8edf5;
-  border-radius: 4px;
-  margin-bottom: 10px;
-  overflow: hidden;
-}
-.space-track i {
-  display: block;
-  background: #60b8ff;
-  height: 100%;
-  border-radius: 4px;
-}
 .file-area {
-  padding: 24px 0 0;
+  padding: 20px 0 0;
   flex: 1;
   min-width: 0;
   display: flex;
@@ -91,12 +26,12 @@
 .search-input {
   margin-left: 0;
   max-width: none;
-  height: 32px;
+  height: 30px;
   border: 0 !important;
   box-shadow: none !important;
-  background: #f1f3f8 !important;
-  border-radius: 18px !important;
-  padding: 4px 14px !important;
+  background: #f5f7fa !important;
+  border-radius: 8px !important;
+  padding: 4px 12px !important;
   width: min(480px, 48vw);
 }
 .search-input input {
@@ -226,6 +161,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.file-area > .file-list-viewport {
+  user-select: none;
+}
+.file-area > .file-list-viewport input {
+  user-select: text;
 }
 .file-area .file-spin {
   flex: 1;

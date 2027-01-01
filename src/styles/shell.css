@@ -42,6 +42,10 @@
   background: transparent;
   color: #258aff;
 }
+.rail-item:first-child {
+  position: relative;
+  top: -6px;
+}
 .rail-item.router-link-active {
   color: #258aff;
   background: transparent;
@@ -54,8 +58,9 @@
 }
 .rail-icon {
   position: relative;
+  display: flex;
 }
-.count {
+.rail-icon .count {
   position: absolute;
   right: -9px;
   top: -8px;
@@ -66,7 +71,9 @@
   height: 16px;
   line-height: 16px;
   text-align: center;
-  font-size: 9px;
+  padding: 0 3px;
+  font-size: 10px;
+  font-weight: 400;
   font-style: normal;
 }
 .avatar {

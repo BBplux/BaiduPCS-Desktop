@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -14,53 +15,84 @@ func floatAction(status string) string {
 	}
 	return ""
 }
-func (s *DesktopService) setupFloatMenu() {
-	wm := s.windows
-	menu := s.app.ContextMenu.New()
-	add := func(label string, action func()) *application.MenuItem {
-		return menu.Add(label).OnClick(func(*application.Context) { action() })
+
+// 188 × (7 rows, 2 separators, padding and border), plus 8 DIP for the shadow.
+const (
+	menuWidth  = 188 + 16
+	menuHeight = 7*36 + 2 + 10 + 16
+)
+
+func menuPosition(area application.Rect, x, y int) (int, int) {
+	// 窗口与指针、工作区右下边缘的间距独立于菜单内部的阴影留白。
+	const gap = 8
+	return max(area.X, min(x+gap, area.X+area.Width-menuWidth-gap)),
+		max(area.Y, min(y+gap, area.Y+area.Height-menuHeight-gap))
+}
+
+func (wm *WindowManager) openFloatMenu(point application.Point) {
+	wm.mu.Lock()
+	ball := wm.floatWin
+	wm.mu.Unlock()
+	menu, ok := wm.app.Window.GetByName("float-menu")
+	if !ok || ball == nil {
+		return
 	}
-	add("打开主面板", func() { wm.ShowMain("") })
-	add("上传文件至百度网盘", func() { wm.ShowMain(""); s.Emit(map[string]any{"type": "floating-upload"}) })
-	batch := func(action string) {
-		if s.pcs.CurrentAccount() == nil {
-			return
-		}
-		for _, t := range s.transfers.List() {
-			if floatAction(t.Status) == action {
-				_ = s.transfers.Action(t.ID, t.Kind, action)
+	x, y := ball.Position()
+	point.X += x
+	point.Y += y
+	screen := wm.app.Screen.ScreenNearestDipPoint(point)
+	if screen == nil {
+		return
+	}
+	menu.SetPosition(menuPosition(screen.WorkArea, point.X, point.Y))
+	menu.Show().Focus()
+}
+
+func (s *DesktopService) transferActions() map[string]bool {
+	enabled := map[string]bool{}
+	if s.pcs.CurrentAccount() != nil {
+		for _, task := range s.transfers.List() {
+			if action := floatAction(task.Status); action != "" {
+				enabled[action] = true
 			}
 		}
 	}
-	s.floatResume = add("开始全部任务", func() { batch("resume") })
-	s.floatPause = add("暂停全部任务", func() { batch("pause") })
-	add("隐藏悬浮球", func() {
-		if _, err := s.dispatch("settings:save", json.RawMessage(`{"floatEnabled":false}`)); err != nil {
+	return enabled
+}
+
+func (s *DesktopService) runFloatAction(action string) error {
+	if menu, ok := s.app.Window.GetByName("float-menu"); ok {
+		menu.Hide()
+	}
+	return s.menuAction(action)
+}
+
+func (s *DesktopService) menuAction(action string) error {
+	switch action {
+	case "main":
+		s.windows.ShowMain("")
+	case "upload":
+		s.windows.ShowMain("")
+		s.Emit(map[string]any{"type": "floating-upload"})
+	case "pause", "resume":
+		if s.pcs.CurrentAccount() != nil {
+			for _, t := range s.transfers.List() {
+				if floatAction(t.Status) == action {
+					_ = s.transfers.Action(t.ID, t.Kind, action)
+				}
+			}
+		}
+	case "hide", "show":
+		patch, _ := json.Marshal(map[string]bool{"floatEnabled": action == "show"})
+		_, err := s.dispatch("settings:save", patch)
+		if err != nil {
 			s.Emit(map[string]any{"type": "recovery-error", "message": "未能保存悬浮窗设置"})
 		}
-	})
-	menu.AddSeparator()
-	add("设置", func() { wm.OpenSettings("") })
-	add("退出", wm.Quit)
-	s.app.ContextMenu.Add("floating", menu)
-}
-func (s *DesktopService) openFloatMenu() {
-	wm := s.windows
-	wm.mu.Lock()
-	win := wm.floatWin
-	wm.mu.Unlock()
-	if win == nil {
-		return
+		return err
+	case "settings":
+		s.windows.OpenSettings("")
+	case "quit":
+		s.windows.Quit()
 	}
-	resume, pause := false, false
-	if s.pcs.CurrentAccount() != nil {
-		for _, t := range s.transfers.List() {
-			a := floatAction(t.Status)
-			resume = resume || a == "resume"
-			pause = pause || a == "pause"
-		}
-	}
-	s.floatResume.SetEnabled(resume)
-	s.floatPause.SetEnabled(pause)
-	win.OpenContextMenu(&application.ContextMenuData{Id: "floating"})
+	return nil
 }

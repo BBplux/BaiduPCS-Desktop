@@ -14,13 +14,7 @@ type FileEntry struct {
 	ServerFilename string `json:"server_filename"`
 	Size           int64  `json:"size"`
 	Isdir          int    `json:"isdir"`
-	Category       int    `json:"category"`
 	ServerMtime    int64  `json:"server_mtime"`
-}
-
-type FileListResult struct {
-	List    []FileEntry `json:"list"`
-	HasMore bool        `json:"has_more"`
 }
 
 type QrGenerateResult struct {

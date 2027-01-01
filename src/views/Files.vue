@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useRowSelection } from "../composables/useRowSelection";
-import { ref, computed, watch } from "vue";
+import { ref, shallowRef, computed, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { message } from "ant-design-vue";
-import { entryType } from "../utils/fileType";
+import { sortFiles } from "../utils/fileSort";
 import { useDisk } from "../store";
 import { call } from "../api";
 import type { FileEntry } from "../types";
@@ -38,16 +38,17 @@ const {
 } = useFileColumns();
 
 const store = useDisk(),
-  files = ref<FileEntry[]>([]),
+  entries = shallowRef<FileEntry[]>([]),
   loading = ref(false),
-  refreshing = ref(false),
   error = ref(""),
   page = ref(1),
-  hasMore = ref(false),
   grid = ref(false),
   sort = ref("name"),
   desc = ref(false);
 
+const pageSize = 100;
+const files = computed(() => entries.value.slice(0, page.value * pageSize));
+const hasMore = computed(() => files.value.length < entries.value.length);
 const { selected, selectedSet, chosen, allChecked, toggle, toggleAll } =
   useRowSelection(files, file => file.fs_id);
 
@@ -86,8 +87,6 @@ function selectNavTab(key: FileNavKey) {
   }
   const clearingSearch = !!store.appliedSearch;
   if (clearingSearch) store.search = store.appliedSearch = "";
-  files.value = [];
-  hasMore.value = false;
   if (!clearingSearch) void load();
 }
 
@@ -111,8 +110,6 @@ const renaming = ref<FileEntry | null>(null),
   saving = ref(false),
   dragging = ref(false);
 let request = 0;
-const pendingSort = ref<{ key: string; descending: boolean } | null>(null);
-const byName = new Intl.Collator("zh-CN", { numeric: true, sensitivity: "base" });
 let menuGeneration = 0;
 
 const context = ref<{
@@ -232,63 +229,29 @@ const crumbs = computed(() => [
     })),
 ]);
 
-function sortType(list: FileEntry[], descending: boolean) {
-  return list.sort((a,b) => b.isdir - a.isdir || (descending ? -1 : 1) *
-    ((!a.isdir && byName.compare(entryType(a), entryType(b))) || byName.compare(a.server_filename,b.server_filename)));
-}
-
-function listPage(dir: string, page: number, order: string, desc: boolean) {
-  return call("files:list", { dir, page, order, desc });
-}
-
-// The core has no type order. Read all pages before sorting by the displayed type.
-async function listByType(dir: string, descending: boolean, id: number) {
-  const entries: FileEntry[] = [];
-  for (let n = 1; id === request; n++) {
-    const data = await listPage(dir,n,"name",false);
-    entries.push(...data.list);
-    if (!data.has_more || !data.list.length) break;
-  }
-  return { list: sortType(entries, descending), has_more: false };
-}
-
-async function load(reset = true) {
+async function load() {
   closeContext();
-  folderDraft.value = null;
+  folderDraft.value = renaming.value = null;
   const id = ++request;
-  pendingSort.value = null;
-  if (!store.user) {
-    files.value = [];
-    selected.value = [];
-    error.value = "";
-    refreshing.value = loading.value = false;
-    return;
-  }
-  refreshing.value = reset;
-  loading.value = true;
+  entries.value = [];
+  selected.value = [];
+  page.value = 1;
   error.value = "";
-  if (reset) {
-    renaming.value = null;
-    page.value = 1;
-    selected.value = [];
-  }
-  const nextPage = reset ? 1 : page.value + 1;
+  loading.value = !!store.user;
+  if (!store.user) return;
+
   try {
-    const data = appliedSearch.value
-      ? await call("files:search", {
-          key: appliedSearch.value,
-          page: nextPage,
-        })
-      : sort.value === "type" ? await listByType(store.directory, desc.value, id)
-      : await listPage(store.directory, nextPage, sort.value, desc.value);
+    // 两个接口都返回完整结果。搜索保留原顺序，目录按当前选项排序。
+    const key = appliedSearch.value;
+    const list = key
+      ? await call("files:search", { key })
+      : await call("files:list", { dir: store.directory });
     if (id !== request) return;
-    page.value = nextPage;
-    files.value = reset ? data.list : [...files.value, ...data.list];
-    hasMore.value = data.has_more;
+    entries.value = key ? list : sortFiles(list, sort.value, desc.value);
   } catch (e) {
     if (id === request) error.value = (e as Error).message;
   } finally {
-    if (id === request) refreshing.value = loading.value = false;
+    if (id === request) loading.value = false;
   }
 }
 
@@ -409,56 +372,18 @@ async function drop(e: DragEvent) {
 }
 
 function sortBy(key: string) {
-  const current = pendingSort.value ?? { key: sort.value, descending: desc.value };
-  void selectSort(key, current.key === key ? !current.descending : false);
+  selectSort(key, sort.value === key ? !desc.value : false);
 }
 
-async function selectSort(key: string, descending = desc.value) {
+function selectSort(key: string, descending = desc.value) {
   if (appliedSearch.value || loading.value || !store.user) return;
-  if (pendingSort.value?.key === key && pendingSort.value.descending === descending) return;
-  if (key === sort.value && descending === desc.value) {
-    if (pendingSort.value) { ++request; pendingSort.value = null; }
-    return;
-  }
+  if (key === sort.value && descending === desc.value) return;
   closeContext();
-  if (!hasMore.value) {
-    const direction = descending ? -1 : 1;
-    files.value = key === "type" ? sortType([...files.value], descending) : [...files.value].sort((a, b) => {
-      if (a.isdir !== b.isdir) return b.isdir - a.isdir;
-      const diff = key === "size" ? a.size - b.size : key === "time" ? a.server_mtime - b.server_mtime : 0;
-      return direction * (diff || byName.compare(a.server_filename, b.server_filename));
-    });
-    sort.value = key;
-    desc.value = descending;
-    return;
-  }
-  // A partial directory needs the server's global order. Keep the current rows
-  // visible until the replacement pages are ready, including on failure.
-  const id = ++request;
-  pendingSort.value = { key, descending };
-  try {
-    const next: FileEntry[] = [];
-    for (let n = 1; n <= page.value; n++) {
-      const data = key === "type" ? await listByType(store.directory, descending, id)
-        : await listPage(store.directory,n,key,descending);
-      if (id !== request) return;
-      next.push(...data.list);
-      if (!data.has_more || n === page.value) {
-        files.value = next;
-        page.value = n;
-        hasMore.value = data.has_more;
-        const visible = new Set(next.map(f => f.fs_id));
-        selected.value = selected.value.filter(id => visible.has(id));
-        sort.value = key;
-        desc.value = descending;
-        break;
-      }
-    }
-  } catch (e) {
-    if (id === request) message.error((e as Error).message);
-  } finally {
-    if (id === request) pendingSort.value = null;
-  }
+  sort.value = key;
+  desc.value = descending;
+  entries.value = sortFiles([...entries.value], key, descending);
+  const visible = new Set(files.value.map(f => f.fs_id));
+  selected.value = selected.value.filter(id => visible.has(id));
 }
 
 watch(
@@ -480,12 +405,12 @@ watch(
 );
 watch(() => store.user?.uid, () => { sharePaths.value = []; });
 const shareRevision = ref(0);
-watch(() => store.showShares, show => {
-  if (!show) return;
-  store.showShares = false;
-  if (!visibleTabs.value.includes("shares")) visibleTabs.value.unshift("shares");
-  selectNavTab("shares");
-  shareRevision.value++;
+watch(() => store.requestedTab, tab => {
+  if (!tab) return;
+  store.requestedTab = undefined;
+  if (!visibleTabs.value.includes(tab)) visibleTabs.value.unshift(tab);
+  selectNavTab(tab);
+  if (tab === "shares") shareRevision.value++;
 }, { immediate: true });
 </script>
 <template>
@@ -570,7 +495,7 @@ watch(() => store.showShares, show => {
           class="file-list-viewport"
           @contextmenu.prevent="showContext($event)"
         >
-          <div class="file-spin" :class="{ 'file-refreshing': refreshing }">
+          <div class="file-spin" :class="{ 'file-refreshing': loading }">
             <div
               v-if="!folderDraft && !files.length && !loading && !error"
               class="empty-state"
@@ -584,7 +509,7 @@ watch(() => store.showShares, show => {
             <FileGridView
               :renaming="renaming?.fs_id"
               v-else-if="grid"
-              :refreshing="refreshing"
+              :refreshing="loading"
               :files="files"
               :selected="selectedSet"
               :all-checked="allChecked"
@@ -605,7 +530,7 @@ watch(() => store.showShares, show => {
             <FileListView
               :renaming="renaming?.fs_id"
               v-else
-              :refreshing="refreshing"
+              :refreshing="loading"
               :files="files"
               :selected="selectedSet"
               :all-checked="allChecked"
@@ -639,17 +564,12 @@ watch(() => store.showShares, show => {
                 <FileRenameInput :file="renaming" :busy="saving" @save="rename" @cancel="renaming = null" />
               </template>
             </FileListView>
-            <div v-if="refreshing" class="file-loading" role="status">
+            <div v-if="loading" class="file-loading" role="status">
               <img :src="loadingRing" width="30" height="30" alt="" />
               文件加载中...
             </div>
             <div v-else-if="hasMore" class="load-more">
-              <a-button
-                :loading="loading"
-                :disabled="!!pendingSort"
-                @click="load(false)"
-                >加载更多</a-button
-              >
+              <a-button @click="page++">加载更多</a-button>
             </div>
           </div>
         </div>

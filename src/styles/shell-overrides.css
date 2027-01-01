@@ -135,7 +135,7 @@
   align-items: center;
   gap: 28px;
   height: 40px;
-  margin: 0 48px 12px;
+  margin: 0 48px 16px;
 }
 .file-top-nav button {
   position: relative;
@@ -220,10 +220,6 @@
 .file-table td {
   color: #030b1a;
 }
-.search-input {
-  border-radius: 8px !important;
-  width: min(580px, 48vw);
-}
 .floating-panel {
   margin: 4px;
   height: 40px;
@@ -273,9 +269,6 @@
   opacity: 1;
 }
 
-.file-top-nav {
-  margin-bottom: 8px;
-}
 .type-cell {
   width: 12%;
 }
@@ -391,8 +384,8 @@
 }
 .view-switch {
   display: flex;
-  width: 60px;
-  height: 26px;
+  width: 62px;
+  height: 28px;
   flex-shrink: 0;
   border: 1px solid #dcdfe6;
   border-radius: 6px;
@@ -538,11 +531,15 @@
 .share-top-bar {
   display: flex;
   align-items: center;
-  min-height: 52px;
-  padding: 0 48px 6px;
+  min-height: 49px;
+  padding: 0 48px 7px;
   gap: 12px;
 }
 .share-notice-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 14px;
   line-height: 20px;
   color: #818999;
@@ -655,8 +652,8 @@
 .share-table tbody tr.selected .check-cell .ant-checkbox-wrapper {
   opacity: 1;
 }
-.share-table .file-name-content { padding-right: 32px; }
-.share-row-hover { gap: 0; }
+.share-table .file-name-content { padding-right: 24px; }
+.share-table .share-row-hover { gap: 0; }
 .share-row-hover img { display: block; width: 16px; height: 16px; }
 .share-table thead:hover th { background: #f5f7fa; }
 .share-pwd-cell-inner { display: inline-flex; align-items: center; gap: 4px; }
@@ -688,19 +685,19 @@
 }
 .share-table th.share-pwd-cell,
 .share-table td.share-pwd-cell {
-  width: 9%;
+  width: 8.8%;
   padding-left: 12px;
   padding-right: 12px;
 }
 .share-table th.share-view-cell,
 .share-table td.share-view-cell {
-  width: 11%;
+  width: 10.4%;
   padding-left: 12px;
   padding-right: 12px;
 }
 .share-table th.share-validity-cell,
 .share-table td.share-validity-cell {
-  width: 12%;
+  width: 12.3%;
   padding-left: 12px;
   padding-right: 12px;
 }
@@ -716,9 +713,14 @@
 .share-time-cell .file-header-sort { margin-left: auto; gap: 4px; }
 .share-time-cell img { width: 16px; height: 16px; }
 .share-time-cell .ascending { transform: rotate(180deg); }
-.share-table tbody td { height: 60px; }
+.share-table .check-cell { width: 48px; }
+.share-table td:nth-child(2) { padding-left: 0; }
+.share-table .selection-count { margin-left: 16px; }
+.share-table tbody td { height: 56px; }
+.share-table td.share-view-cell { padding-left: 16px; }
 .share-table .file-artwork img { width: 100%; height: 100%; }
-.share-table .file-name { gap: 8px; }
+.share-table .file-artwork img[data-file-type="folder"] { width: 35px; height: 35px; }
+.share-table .file-name { gap: 5px; }
 .share-pwd-toggle {
   display: inline-flex;
   align-items: center;
@@ -736,23 +738,28 @@
   letter-spacing: 0.5px;
 }
 .share-validity-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 128px;
+  max-width: 100%;
+  height: 32px;
   border: 0;
-  padding: 2px 6px;
+  padding: 0 10px;
   margin-left: -6px;
   border-radius: 5px;
   background: transparent;
-  color: inherit;
+  color: #030b1a;
   font: inherit;
   cursor: pointer;
 }
-.share-validity-btn:hover {
-  background: #e9f3ff;
-  color: #258aff;
+.share-validity-btn:hover,
+.share-validity-btn:focus-visible,
+.share-validity-btn[aria-expanded="true"] {
+  background: #fff;
 }
-.share-validity-btn { display: inline-flex; align-items: center; justify-content: space-between; width: 128px; max-width: 100%; height: 32px; padding: 0 10px; }
-.share-table tr:hover .share-validity-btn, .share-validity-btn[aria-expanded="true"] { background: #fff; color: #030b1a; }
 .share-expiry-arrow { width: 7px; height: 7px; border: solid #495366; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); visibility: hidden; }
-.share-table tr:hover .share-expiry-arrow, .share-validity-btn:focus-visible .share-expiry-arrow { visibility: visible; }
+.share-validity-btn:hover .share-expiry-arrow, .share-validity-btn:focus-visible .share-expiry-arrow { visibility: visible; }
 .share-validity-btn[aria-expanded="true"] .share-expiry-arrow { visibility: visible; transform: rotate(225deg); }
 .share-expiry-menu { min-width: 128px; }
 .share-expiry-menu .ant-dropdown-menu-title-content { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
@@ -762,6 +769,7 @@
   color: #818999;
 }
 .share-title-text {
+  max-width: 192px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -29,7 +29,6 @@ export interface FileEntry {
   server_filename: string;
   size: number;
   isdir: number;
-  category: number;
   server_mtime: number;
 }
 
@@ -65,12 +64,6 @@ export interface BackendStatus {
   connection?: string;
   state: string;
   error: string;
-  version: string;
-}
-
-export interface FileListResult {
-  list: FileEntry[];
-  has_more: boolean;
 }
 
 export interface QrGenerateResult {
@@ -222,7 +215,14 @@ export interface IpcContract {
   "window:maximize": { payload?: undefined; result: void };
   "window:close": { payload?: undefined; result: void };
   "window:show": { payload?: { route?: string }; result: void };
-  "float:menu": { payload?: undefined; result: void };
+  "tray:state": { payload?: undefined; result: {
+    name: string; quota: string; loggedIn: boolean; floating: boolean;
+    enabled: IpcContract["float:state"]["result"];
+  } };
+  "tray:action": { payload: IpcContract["float:action"]["payload"] | "login" | "website" | "feedback" | "recycle" | "show"; result: void };
+  "float:menu": { payload: { x: number; y: number }; result: void };
+  "float:state": { payload?: undefined; result: { resume?: boolean; pause?: boolean } };
+  "float:action": { payload: "main" | "upload" | "resume" | "pause" | "hide" | "settings" | "quit" | "dismiss"; result: void };
   "app:quit": { payload?: undefined; result: void };
   "auth:cookie": { payload: { cookies: string }; result: User };
   "auth:avatar": { payload?: undefined; result: string };
@@ -231,17 +231,12 @@ export interface IpcContract {
   "auth:qr-status": { payload: { sign: string }; result: QrStatusResult };
   "auth:logout": { payload?: undefined; result: void };
   "files:list": {
-    payload: {
-      dir?: string;
-      page?: number;
-      order?: string;
-      desc?: boolean;
-    };
-    result: FileListResult;
+    payload: { dir: string };
+    result: FileEntry[];
   };
   "files:search": {
-    payload: { key: string; page?: number };
-    result: FileListResult;
+    payload: { key: string };
+    result: FileEntry[];
   };
   "files:mkdir": {
     payload: { dir: string; name: string };

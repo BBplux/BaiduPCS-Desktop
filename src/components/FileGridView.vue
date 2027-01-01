@@ -61,7 +61,6 @@ const emit = defineEmits<{
         <FileIcon
           :name="f.server_filename"
           :folder="!!f.isdir"
-          :category="f.category"
           :size="74"
         />
         <div class="file-card-check" @click.stop @dblclick.stop @keydown.stop>

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, onUnmounted } from "vue";
 import { entryType } from "../utils/fileType";
-import { bytes } from "../api";
-import { formatDateDot } from "../utils/format";
+import { bytes, formatDateDot } from "../utils/format";
 import type { FileEntry } from "../types";
 import headerSortDefault from "../assets/official/controls/header-sort-default.svg";
 import headerSortActive from "../assets/official/controls/header-sort-active.svg";
@@ -49,8 +48,6 @@ const columns = [
   { key: "type", label: "类型", sortable: false },
   { key: "time", label: "修改时间", sortable: true },
 ];
-
-const formatDate = formatDateDot;
 
 function activateListName(event: MouseEvent, file: FileEntry) {
   if (file.isdir) {
@@ -197,7 +194,7 @@ onUnmounted(hideNameTip);
         </td>
         <td class="file-name-cell">
           <div v-if="renaming === f.fs_id" class="rename-row">
-            <FileIcon :name="f.server_filename" :folder="!!f.isdir" :category="f.category" :size="32" />
+            <FileIcon :name="f.server_filename" :folder="!!f.isdir" :size="32" />
             <slot name="rename" />
           </div>
           <div v-else class="file-name-content">
@@ -213,7 +210,6 @@ onUnmounted(hideNameTip);
                 ><FileIcon
                   :name="f.server_filename"
                   :folder="!!f.isdir"
-                  :category="f.category"
                   :size="32" /></span
               ><span @mouseenter="scheduleNameTip($event, f.server_filename)" @mouseleave="hideNameTip" @pointerdown="hideNameTip">{{ f.server_filename }}</span>
             </button>
@@ -247,7 +243,7 @@ onUnmounted(hideNameTip);
           {{ entryType(f) }}
         </td>
         <td class="muted">
-          {{ formatDate(f.server_mtime) }}
+          {{ formatDateDot(f.server_mtime) }}
         </td>
       </tr>
     </tbody>
