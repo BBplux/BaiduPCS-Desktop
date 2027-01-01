@@ -1,15 +1,9 @@
 <script setup lang="ts">
+import FileActionTip from "./FileActionTip.vue";
 import { computed, ref } from "vue";
 
 export type FileNavKey =
   | "all"
-  | "cat:4"
-  | "cat:3"
-  | "cat:1"
-  | "cat:2"
-  | "cat:5"
-  | "cat:6"
-  | "hidden"
   | "shares"
   | "transfer-sync"
   | "recycle";
@@ -17,24 +11,13 @@ export type FileNavKey =
 interface NavOption {
   key: Exclude<FileNavKey, "all">;
   label: string;
-  group: "category" | "feature";
 }
 
 const NAV_OPTIONS: readonly NavOption[] = [
-  { key: "cat:4", label: "文档", group: "category" },
-  { key: "cat:3", label: "图片", group: "category" },
-  { key: "cat:1", label: "视频", group: "category" },
-  { key: "cat:2", label: "音频", group: "category" },
-  { key: "cat:5", label: "压缩包", group: "category" },
-  { key: "cat:6", label: "其它", group: "category" },
-  { key: "hidden", label: "隐藏空间", group: "feature" },
-  { key: "shares", label: "我的分享", group: "feature" },
-  { key: "transfer-sync", label: "转存和订阅", group: "feature" },
-  { key: "recycle", label: "回收站", group: "feature" },
+  { key: "shares", label: "我的分享" },
+  { key: "transfer-sync", label: "转存和订阅" },
+  { key: "recycle", label: "回收站" },
 ];
-
-const categoryOptions = NAV_OPTIONS.filter((o) => o.group === "category");
-const featureOptions = NAV_OPTIONS.filter((o) => o.group === "feature");
 
 const props = defineProps<{
   activeTab: FileNavKey;
@@ -61,19 +44,16 @@ const shownTabs = computed(() =>
     >
       全部
     </button>
-    <template v-for="(tab, index) in shownTabs" :key="tab.key">
-      <span
-        v-if="tab.group === 'feature' && shownTabs[index - 1]?.group !== 'feature'"
-        class="file-nav-divider" aria-hidden="true"
-      />
-      <button
-        :class="{ active: activeTab === tab.key }"
-        :data-nav-tab="tab.key"
-        @click="emit('select', tab.key)"
-      >
-        {{ tab.label }}
-      </button>
-    </template>
+    <span v-if="shownTabs.length" class="file-nav-divider" aria-hidden="true" />
+    <button
+      v-for="tab in shownTabs"
+      :key="tab.key"
+      :class="{ active: activeTab === tab.key }"
+      :data-nav-tab="tab.key"
+      @click="emit('select', tab.key)"
+    >
+      {{ tab.label }}
+    </button>
     <a-dropdown
       v-model:open="configOpen"
       :trigger="['click']"
@@ -83,40 +63,28 @@ const shownTabs = computed(() =>
       <button
         class="file-filter"
         :aria-expanded="configOpen"
-        title="自定义导航栏"
-        aria-label="自定义导航栏"
+        aria-label="自定义设置"
       >
-        <span class="file-nav-config-icon" aria-hidden="true" />
+        <FileActionTip :text="configOpen ? '' : '自定义设置'" :delay="0.3">
+          <span class="file-nav-config-icon" aria-hidden="true" />
+        </FileActionTip>
       </button>
       <template #overlay>
         <div class="file-nav-config-panel" @click.stop>
           <div class="file-nav-config-group">
             <label
-              v-for="item in categoryOptions"
+              v-for="item in NAV_OPTIONS"
               :key="item.key"
               class="file-nav-config-item"
             >
-              <a-checkbox
+              <input
+                type="checkbox"
+                :disabled="item.key === 'recycle'"
                 :checked="visibleTabs.includes(item.key)"
                 @change="emit('toggleTab', item.key)"
-              >
-                {{ item.label }}
-              </a-checkbox>
-            </label>
-          </div>
-          <div class="file-nav-config-divider" />
-          <div class="file-nav-config-group">
-            <label
-              v-for="item in featureOptions"
-              :key="item.key"
-              class="file-nav-config-item"
-            >
-              <a-checkbox
-                :checked="visibleTabs.includes(item.key)"
-                @change="emit('toggleTab', item.key)"
-              >
-                {{ item.label }}
-              </a-checkbox>
+              />
+              <span class="file-nav-check" aria-hidden="true" />
+              <span>{{ item.label }}</span>
             </label>
           </div>
         </div>

@@ -4,7 +4,7 @@
 
 **网盘桌面 · 简洁、无广告的百度网盘第三方桌面客户端**
 
-基于 Electron + Vue 3，使用 BaiduPCS-Rust 提供网盘与传输能力，界面参考最新版百度网盘。
+基于 Wails v3、Vue 3 和 BaiduPCS-Go，界面参考最新版百度网盘 Windows 客户端。
 
 [功能特性](#功能特性) · [快速开始](#快速开始) · [开发与构建](#开发与构建) · [常见问题](#常见问题) · [开源许可](#开源许可)
 
@@ -12,7 +12,7 @@
 
 ## 简介
 
-BaiduPCS-Desktop 专注于文件管理和上传下载，提供 Windows 桌面窗口、系统托盘和悬浮窗，去除广告与商业推广入口。
+BaiduPCS-Desktop 可以管理网盘文件、上传下载文件夹、创建分享链接和转存他人分享的文件。关闭主窗口后，传输任务可以继续在系统托盘中运行。
 
 项目为独立第三方客户端，与百度不存在官方隶属或授权关系。当前处于开发阶段，支持 **Windows 10/11 x64**；界面与功能仍在持续完善，尚未提供多账号切换、在线播放及同步备份。
 
@@ -20,14 +20,24 @@ BaiduPCS-Desktop 专注于文件管理和上传下载，提供 Windows 桌面窗
 
 ### 账号与文件管理
 
-- **多种登录入口**：百度官方网页登录、扫码登录和手动 Cookie 登录。账号密码在百度官方网页内输入。
+- **登录入口**：默认扫码，另有手动 Cookie 登录。验证边界见[迁移状态](docs/migration-status.md)。
 - **文件浏览**：列表与网格视图、文件搜索、目录导航、前进后退、排序与列宽调整。
-- **文件操作**：新建目录、重命名、移动和确认后移入回收站。
+- **文件操作**：新建目录、重命名、移动、复制和确认后移入回收站。回收站的[安全验证限制](docs/recycle-verification.md)已单独记录。
 
 ### 分享
 
-- 支持为文件和文件夹创建链接，多选时可合并分享或分别生成链接。
-- 在「我的分享」中复制链接、查看提取码、调整有效期和取消分享。
+在「全部」中选中文件或文件夹，使用工具栏或右键菜单创建分享。多选时，两种操作生成的链接不同：
+
+| 操作 | 生成方式 | 默认有效期 | 自动填充提取码 |
+| --- | --- | --- | --- |
+| 分享 | 最多 100 项合并为一个链接 | 永久有效 | 开启 |
+| 批量分享 | 每项一个链接，一次最多 500 项 | 365 天 | 关闭 |
+
+- 两种方式均可选择有效期，使用随机提取码或自定义 4 位英文字母、数字。实际可用期限以网盘服务返回结果为准。
+- **普通分享**：创建后自动复制链接，也可生成并复制二维码。切换自动填充选项不会重复创建分享。
+- **批量分享**：在右下角查看进度，逐条或批量复制链接。部分失败时可单独重试失败项。
+- **我的分享**：查看提取码、复制链接、调整有效期或取消分享。
+- **转存和订阅**：管理转存任务，启用、停用或删除分享订阅。
 
 ### 上传与下载
 
@@ -38,97 +48,60 @@ BaiduPCS-Desktop 专注于文件管理和上传下载，提供 Windows 桌面窗
 
 ### 桌面体验
 
-- **无广告**：保留文件、传输、容量和设置等常用功能。
+- **账号与容量**：标题栏显示当前账号头像。将鼠标移到容量条上可查看已用空间、总容量和使用百分比。
 - **系统托盘**：关闭窗口后可继续驻留，主动退出时保存任务并停止后台。
 - **悬浮窗**：显示上传下载速度，整窗拖动、双击打开主窗口、右键菜单及拖入文件上传，可随时关闭。
-- **独立设置窗口**：即时保存设置，记忆窗口大小、位置及悬浮窗位置。
+- **独立设置窗口**：修改后即时保存设置。主窗口默认尺寸为 1100 × 700 逻辑像素，悬浮窗会记住上次拖动的位置。
 
-功能列表描述当前已接入能力。扫码成功回调、更多账号风控场景以及实际整机睡眠、多显示器热插拔仍需补充验证，详见 [验证记录](docs/validation.md)。
+**v0.3.0 已完成 Wails v3 与 BaiduPCS-Go 架构迁移。** 已知限制见[迁移状态](docs/migration-status.md)，代码入口、后续计划及历史验收见[开发文档](docs/README.md)。
 
 ## 快速开始
 
 ### 从源码运行
 
-准备 Windows 10/11 x64 和 Node.js 24，在项目根目录执行：
+准备 Windows 10/11 x64、Node.js 24、Go 1.26.12 和 WebView2。安装与 `go.mod` 对应的 Wails CLI，并确保 `go` 和 `wails3` 均可在终端执行：
 
 ```powershell
+go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
 npm ci
-npm run backend:prepare
-npm run build
-npm start
+npm run build   # 首次运行生成 Go 需要嵌入的 dist/；不生成安装包
+npm run dev
 ```
 
-`backend:prepare` 下载固定版本的 BaiduPCS-Rust 内核及其许可文件；首次安装需要访问 npm 和 GitHub。依赖的准确版本以 `package-lock.json` 为准，内核信息见 [version.json](vendor/backend/version.json)。
+如果安装后仍找不到 `wails3`，请将 `go env GOBIN` 对应目录（未设置时为 `go env GOPATH` 下的 `bin`）加入 PATH，并重新打开终端或启动终端的开发工具。无需下载独立内核。
 
-### 使用目录式构建
+### 下载 Windows 版
 
-已获得构建目录时，运行其中的 `BaiduPCS-Desktop.exe`，并保留同目录下的全部文件。不要单独移动可执行文件。
+从 [GitHub Releases](https://github.com/BBplux/BaiduPCS-Desktop/releases/latest) 下载 Windows x64 安装包（`setup.exe`）或便携压缩包（`portable.zip`）。安装后从开始菜单打开，或解压后运行 `BaiduPCS-Desktop.exe`。两者均需要 WebView2。升级前请先处理旧版传输任务并退出旧客户端，勿假设旧任务可以跨版本续传。
 
-启动后点击登录入口，选择官方网页登录、扫码或 Cookie 登录；登录后即可浏览文件并创建传输任务。
+启动后点击登录入口，选择扫码或 Cookie 登录；登录后即可浏览文件并创建传输任务。
 
 ## 开发与构建
 
+按上面的步骤完成首次初始化后，日常用 `npm run dev` 启动桌面和前端热更新。单独运行 `npm run dev:web` 只启动网页，不具备原生窗口和 Go 服务。
+
+使用隔离数据验证，不使用真实账号配置。例如在新的 PowerShell 会话中：
+
 ```powershell
-# 开发模式
+$env:BAIDUPCS_DATA_DIR = Join-Path $env:TEMP ("baidupcs-dev-" + [guid]::NewGuid())
 npm run dev
-
-# 目录式构建
-npm run package:dir
-
-# 安装版与便携版构建
-npm run package
 ```
 
-目录式构建入口为 `release/win-unpacked/BaiduPCS-Desktop.exe`。`npm run package` 生成 Windows x64 安装版（`*-setup.exe`）和便携版（`*-portable.exe`），均位于 `release/`。执行构建时会同步生成第三方依赖许可清单。
+日常只运行与改动相关的检查。`npm run build` 检查前端类型并构建资源；`npm run build:go` 额外生成桌面可执行文件。正式发布使用 [Windows 工作流](.github/workflows/release.yml)：推送与 `package.json` 一致的版本标签后自动测试、打包、校验 SHA-256 并发布。手动触发仅构建。
 
-GitHub Actions 支持手动构建和版本标签自动发布。推送与项目版本一致的标签（如 `v0.1.0`）后，流程完成测试、打包和校验，再发布 GitHub Release；手动运行仅生成 Actions 构建产物。发布步骤和产物说明见 [自动构建与发布](docs/releasing.md)。
+## 技术栈与项目结构
 
-日常修改只运行相关检查，例如：
-
-```powershell
-npm run test:navigation
-npm run test:file-delete
-```
-
-准备正式发布时，再执行单元测试、桌面检查及相关验收：
-
-```powershell
-npm test
-npm run build
-npm run test:desktop
-node scripts/run-electron-check.mjs . --acceptance-test --force-device-scale-factor=1.25
-```
-
-自动化桌面检查使用隔离测试数据。真实账号验证需要另行授权；提交问题时请勿附带 Cookie、密码或账号配置。
-
-## 技术栈
-
-| 层级           | 技术                                                            |
-| -------------- | --------------------------------------------------------------- |
-| 桌面运行时     | Electron                                                        |
-| 用户界面       | Vue 3、TypeScript、Ant Design Vue                               |
-| 路由与状态     | Vue Router、Pinia                                               |
-| 网盘与传输内核 | [BaiduPCS-Rust](https://github.com/komorebiCarry/BaiduPCS-Rust) |
-| 本地通信       | 回环 HTTP 接口、WebSocket 状态推送                              |
-| 构建工具       | Vite、electron-builder                                          |
-
-## 项目结构
-
-```text
-src/                    Vue 界面、状态管理与静态资源
-electron/               主进程、预加载、窗口管理与内核通信
-electron/checks/        隔离桌面测试，不随应用发布
-tests/                  单元测试
-scripts/                开发、构建和验证工具
-docs/                   需求、设计与验证记录
-licenses/               第三方许可文本与依赖清单
-vendor/backend/         内核版本、许可及本地下载的可执行文件
-LICENSE                 本项目原创代码的 Apache-2.0 许可证
-NOTICE                  项目版权和许可范围说明
-THIRD_PARTY_NOTICES.md   第三方组件与资源说明
-```
+- `main.go`、`internal/app/`：Wails 3.1.0 应用入口、桌面窗口、原生服务及事件。
+- `internal/pcs/`、`internal/transfer/`、`internal/sharesync/`：BaiduPCS-Go 接入、传输与转存订阅；准确依赖版本见 `go.mod`。
+- `internal/store/`：本地设置及持久化。
+- `src/`：Vue 3、TypeScript、Ant Design Vue、Pinia 和 Vue Router；通过 Wails 绑定调用 Go 服务。
+- `build/config.yml`：桌面开发启动配置。
 
 ## 常见问题
+
+**账号和任务数据保存在哪里？**
+
+默认目录为 `%APPDATA%\BaiduPCS-Desktop`，可通过 `BAIDUPCS_DATA_DIR` 指定其他目录。`accounts.json` 以明文保存登录凭据，`tasks.json` 保存传输记录。退出账号会清除本地登录信息，但不会删除任务记录。反馈问题时请勿上传这两个文件。
 
 **是否能够绕过网盘限速？**
 
@@ -146,7 +119,7 @@ THIRD_PARTY_NOTICES.md   第三方组件与资源说明
 
 欢迎提交问题、功能建议和 Pull Request。反馈时请说明系统环境、复现步骤、预期结果和实际表现；截图与日志请先移除个人信息。
 
-提交代码前，请阅读 [项目约定](AGENTS.md)，运行受影响部分的检查，并保持第三方许可与资源清单完整。新增依赖或更新锁定文件后，可执行 `npm run licenses:generate` 更新依赖许可清单。
+提交代码前，请阅读 [项目约定](AGENTS.md)，运行受影响部分的检查，并保持第三方许可与资源清单完整。新增依赖后请同步核对第三方许可清单。
 
 ## 开源许可
 
@@ -159,5 +132,5 @@ THIRD_PARTY_NOTICES.md   第三方组件与资源说明
 ## 致谢
 
 - [BaiduPCS-Rust](https://github.com/komorebiCarry/BaiduPCS-Rust)：本项目的重要参考
-- [BaiduPCS-Go](https://github.com/qjfoidnh/BaiduPCS-Go)：本项目的重要参考
-- Electron、Vue、Pinia、Ant Design Vue 等开源项目及其贡献者。
+- [BaiduPCS-Go](https://github.com/qjfoidnh/BaiduPCS-Go)：当前网盘内核
+- Wails、Vue、Pinia、Ant Design Vue 等开源项目及其贡献者。

@@ -46,7 +46,7 @@ async function search() {
   <div id="header-search">
     <button
       class="icon-button"
-      title="后退"
+      aria-label="后退"
       :disabled="store.historyIndex === 0"
       @click="travel(-1)"
     >
@@ -54,7 +54,7 @@ async function search() {
     </button>
     <button
       class="icon-button forward-button"
-      title="前进"
+      aria-label="前进"
       :disabled="store.historyIndex >= store.directoryHistory.length - 1"
       @click="travel(1)"
     >
@@ -62,7 +62,7 @@ async function search() {
     </button>
     <button
       class="icon-button"
-      title="刷新"
+      aria-label="刷新"
       :disabled="!store.user"
       @click="
         store.refreshTick++;

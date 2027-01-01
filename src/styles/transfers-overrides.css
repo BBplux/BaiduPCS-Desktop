@@ -1,4 +1,4 @@
-/* Transfer reference captured from official upload/download pages on 2026-11-05. */
+/* 传输布局参考最新版 Windows 客户端。 */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -191,8 +191,10 @@
 }
 .transfer-page .task-row {
   position: relative;
-  height: 64px;
-  min-height: 64px;
+  box-sizing: border-box;
+  height: 56px;
+  min-height: 56px;
+  margin-bottom: 4px;
   padding: 8px 4px 8px 0;
   border: 0;
   border-radius: 8px;
@@ -266,29 +268,138 @@
 .transfer-page .task-actions .ant-btn:not(:disabled):active {
   background: #ccd4df;
 }
-.active-task-list .task-table-header,
-.transfer-page .active-task-list .task-row {
-  grid-template-columns: minmax(240px, 54%) minmax(140px, 20%) minmax(
-      160px,
-      1fr
-    );
-}
 .active-task-list .task-progress-cell {
   padding-right: 0;
 }
 .task-speed {
-  color: #ed7b30;
+  color: #258aff;
 }
 .task-remaining {
   line-height: 16px;
   color: #818999;
-  margin-top: 4px;
   font-size: 12px;
 }
-.completed-download-list .task-table-header,
-.transfer-page .completed-download-list .task-row {
-  grid-template-columns: minmax(240px, 54%) minmax(140px, 20%) minmax(
-      120px,
-      1fr
-    );
+.completed-task-list .task-table-header,
+.transfer-page .completed-task-list .task-row {
+  grid-template-columns: minmax(170px, 1fr) 110px 110px 124px;
 }
+.active-task-list .task-table-header,
+.transfer-page .active-task-list .task-row {
+  grid-template-columns: minmax(200px, 1fr) 160px 207px;
+}
+.transfer-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.transfer-heading .transfer-tabs {
+  margin: 0 auto 0 0;
+}
+.transfer-summary {
+  color: #566278;
+  font-size: 12px;
+}
+.transfer-settings {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 7px;
+  gap: 4px;
+  border: 1px solid #e8ebf2;
+  border-radius: 6px;
+  background: #fff;
+  color: #030b1a;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.transfer-settings:hover { background: #f5f7fa; }
+.transfer-settings:active { background: #f1f3f8; }
+.transfer-toolbar {
+  gap: 12px;
+}
+.transfer-toolbar .ant-btn {
+  width: 110px;
+}
+.transfer-toolbar .ant-btn-primary {
+  width: 88px;
+}
+.transfer-toolbar [data-action="remove-all"] {
+  min-width: 110px;
+}
+.transfer-page:has([data-status="completed"][aria-selected="true"])
+  [data-action="remove-all"] {
+  width: 114px;
+}
+.task-status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.task-progress-cell {
+  width: 100%;
+  max-width: 200px;
+}
+.task-directory {
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  justify-self: start;
+  max-width: calc(100% - 18px);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.task-directory:hover {
+  text-decoration: underline;
+}
+.transfer-sidebar button .transfer-badge {
+  background: #ff1966;
+  color: white;
+  border-radius: 9px;
+  font-size: 11px;
+  min-width: 16px;
+}
+.transfer-page .transfer-empty-caption {
+  margin: 0;
+  color: #566278;
+  font-size: 14px;
+  line-height: 24px;
+}
+.transfer-empty-caption button {
+  background: none;
+  border: 0;
+  color: #258aff;
+  font: inherit;
+  padding: 0;
+}
+.transfer-page.file-drop-target-active {
+  outline: 2px dashed #258aff;
+  outline-offset: -4px;
+}
+
+.transfer-page .completed-task-list .task-info,
+.transfer-layout:has([data-kind="upload"].active) .task-info {
+  padding-right: 20px;
+}
+.transfer-sidebar button:not(.active) .transfer-badge {
+  background: #edf0f5;
+  color: #818999;
+}
+
+.transfer-breadcrumb { display:flex;align-items:center;gap:12px;min-height:32px;color:#495366; }
+.transfer-breadcrumb button {border:0;background:transparent;padding:0;color:#818999;cursor:pointer; }
+
+.transfer-summary { display:flex; align-items:center; line-height:16px; white-space:nowrap; }
+.transfer-summary i { width:1px; height:10px; margin:0 8px; background:#e8ebf2; }
+
+.task-status-line .error-text { color:#ff195f; }

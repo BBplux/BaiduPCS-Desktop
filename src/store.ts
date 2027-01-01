@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import { ref, shallowRef, computed } from "vue";
-import { ACTIVE_SPEED_STATUSES, call, done } from "./api";
+import { call } from "./api";
+import { done, transferring } from "./utils/transferTasks";
 import type { User, Task, Settings, BackendStatus } from "./types";
 export const useDisk = defineStore("disk", () => {
   const user = ref<User | null>(null),
@@ -9,8 +10,8 @@ export const useDisk = defineStore("disk", () => {
   const backend = ref<BackendStatus>({
     state: "starting",
     error: "",
-    version: "",
   });
+  const batchPaths = ref<string[]>([]), requestedTab = ref<"shares" | "recycle">();
   const loginOpen = ref(false),
     directory = ref("/"),
     ready = ref(false);
@@ -42,7 +43,7 @@ export const useDisk = defineStore("disk", () => {
     tasks.value.reduce(
       (sum, t) => {
         if (
-          ACTIVE_SPEED_STATUSES.includes(t.status) &&
+          transferring(t) &&
           Number.isFinite(t.speed) &&
           t.speed > 0
         )
@@ -81,6 +82,8 @@ export const useDisk = defineStore("disk", () => {
   }
   return {
     user,
+    batchPaths,
+    requestedTab,
     tasks,
     settings,
     backend,

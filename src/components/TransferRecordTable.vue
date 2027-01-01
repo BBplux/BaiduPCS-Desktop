@@ -8,7 +8,7 @@ import FileIcon from "./FileIcon.vue";
 
 defineProps<{
   tasks: ShareTransferTask[];
-  selectedIds: string[];
+  selectedIds: ReadonlySet<string>;
   allChecked: boolean;
   loggedIn: boolean;
   sortDesc: boolean;
@@ -72,15 +72,15 @@ function guessIsFolder(name?: string | null) {
         <th class="check-cell">
           <a-checkbox
             :checked="allChecked"
-            :indeterminate="selectedIds.length > 0 && !allChecked"
+            :indeterminate="selectedIds.size > 0 && !allChecked"
             @change="emit('toggleAll')"
           />
         </th>
         <th class="name-cell">
           <div class="file-header-content">
             <span>文件名</span>
-            <span v-if="selectedIds.length" class="selection-count">
-              已选中{{ selectedIds.length }}条
+            <span v-if="selectedIds.size" class="selection-count">
+              已选中{{ selectedIds.size }}条
             </span>
             <span v-else-if="loggedIn" class="selection-count">
               已全部加载，共{{ tasks.length }}条
@@ -113,13 +113,13 @@ function guessIsFolder(name?: string | null) {
       <tr
         v-for="task in tasks"
         :key="task.id"
-        :class="{ selected: selectedIds.includes(task.id) }"
+        :class="{ selected: selectedIds.has(task.id) }"
         @click="emit('toggleRow', task)"
         @contextmenu.prevent="emit('contextmenu', $event, task)"
       >
         <td class="check-cell" @click.stop>
           <a-checkbox
-            :checked="selectedIds.includes(task.id)"
+            :checked="selectedIds.has(task.id)"
             @change="emit('toggleRow', task)"
           />
         </td>

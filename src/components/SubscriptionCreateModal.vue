@@ -2,7 +2,7 @@
 import { ref, watch } from "vue";
 import { message } from "ant-design-vue";
 import { call } from "../api";
-import { parseShareText } from "../share-link";
+import { parseShareText } from "../utils/shareLink";
 
 const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{
@@ -18,7 +18,7 @@ const intervalOptions = [
 ];
 
 const saving = ref(false);
-const form = ref({
+const newSubscription = () => ({
   name: "",
   share_url: "",
   password: "",
@@ -26,19 +26,10 @@ const form = ref({
   interval_secs: 3600,
 });
 
-watch(
-  () => props.open,
-  (isOpen) => {
-    if (!isOpen) return;
-    form.value = {
-      name: "",
-      share_url: "",
-      password: "",
-      remote_path: "/",
-      interval_secs: 3600,
-    };
-  },
-);
+const form = ref(newSubscription());
+watch(() => props.open, open => {
+  if (open) form.value = newSubscription();
+});
 
 function handleUrlInput(value: string) {
   const parsed = parseShareText(value);

@@ -9,6 +9,8 @@ import Files from "./views/Files.vue";
 import Transfers from "./views/Transfers.vue";
 import Settings from "./views/Settings.vue";
 import Floating from "./views/Floating.vue";
+import FloatingMenu from "./views/FloatingMenu.vue";
+import TrayMenu from "./views/TrayMenu.vue";
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
@@ -16,8 +18,9 @@ const router = createRouter({
     { path: "/files", component: Files },
     { path: "/transfers", component: Transfers },
     { path: "/settings", component: Settings },
-    { path: "/share", component: () => import("./views/ShareWindow.vue") },
     { path: "/float", component: Floating },
   ],
 });
-createApp(App).use(createPinia()).use(router).use(Antd).mount("#app");
+if (location.hash === "#/float-menu") createApp(FloatingMenu).use(Antd).mount("#app");
+else if (location.hash === "#/tray-menu") createApp(TrayMenu).use(Antd).mount("#app");
+else createApp(App).use(createPinia()).use(router).use(Antd).mount("#app");

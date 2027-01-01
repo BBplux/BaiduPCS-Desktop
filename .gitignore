@@ -1,6 +1,7 @@
 # Dependencies and generated build/test output
 node_modules/
 dist/
+build/bin/
 release/
 .cache/
 .runtime/

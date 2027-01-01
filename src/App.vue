@@ -1,20 +1,54 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from "vue";
+import { countTransferRoots } from "./utils/transferTasks";
+import { computed, ref, onMounted, onUnmounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { message, Modal } from "ant-design-vue";
 import { useDisk } from "./store";
-import { bytes, call } from "./api";
+import HeaderCapacity from "./components/HeaderCapacity.vue";
+import { call } from "./api";
 import menuExitIcon from "./assets/official/controls/main-menu-exit.svg";
 import menuSettingsIcon from "./assets/official/controls/settings.png";
+import CaptionControls from "./components/CaptionControls.vue";
 import Icon from "./components/Icon.vue";
+import ShareDialog from "./components/ShareDialog.vue";
 import Login from "./components/Login.vue";
 import GlobalSearch from "./components/GlobalSearch.vue";
 const store = useDisk(),
   route = useRoute(),
   router = useRouter();
 const floating = computed(() => route.path === "/float");
-const auxiliary = computed(() => floating.value || route.path === "/settings" || route.path === "/share");
+const auxiliary = computed(() => floating.value || route.path === "/settings");
 let unsubscribe: (() => void) | undefined;
+const avatar = ref("");
+watch(() => store.user?.uid, () => {
+  store.batchPaths = [];
+  store.requestedTab = undefined;
+});
+watch(
+  () => auxiliary.value ? undefined : store.user?.uid,
+  async (uid, _, onCleanup) => {
+    avatar.value = "";
+    if (uid == null) return;
+    let active = true;
+    onCleanup(() => { active = false; });
+    const image = await call("auth:avatar").catch(() => "");
+    if (active) avatar.value = image;
+  },
+  { immediate: true },
+);
+function viewShares() {
+  store.batchPaths = [];
+  store.requestedTab = "shares";
+  void router.push("/files");
+}
+const connectionLabel = computed(() => {
+  const { state, connection } = store.backend;
+  if (state === "failed") return "连接失败";
+  if (state !== "ready") return "正在连接";
+  if (connection === "polling") return "正在重连";
+  if (connection === "suspended") return "等待唤醒";
+  return "";
+});
 const restarting = ref(false);
 async function restartBackend() {
   restarting.value = true;
@@ -29,7 +63,7 @@ async function restartBackend() {
 async function logout() {
   Modal.confirm({
     title: "退出当前账号？",
-    content: "传输将暂停，客户端和官方登录网页的会话将被清除。",
+    content: "传输将暂停，本客户端保存的账号登录信息将被清除。",
     okText: "退出账号",
     cancelText: "取消",
     onOk: async () => {
@@ -42,10 +76,13 @@ async function logout() {
   });
 }
 onMounted(async () => {
-  if (route.path === "/share") return;
   unsubscribe = window.desktop?.on(async (event) => {
     if (event.type === "navigate" && !auxiliary.value) {
       if (event.route === "/settings") await call("settings:open");
+      else if (event.route === "/recycle") {
+        store.requestedTab = "recycle";
+        await router.push("/files");
+      } else if (event.route === "/login") store.loginOpen = true;
       else router.push(event.route);
     }
     if (event.type === "settings") store.settings = event.settings;
@@ -110,9 +147,9 @@ onUnmounted(() => unsubscribe?.());
     <router-view v-if="auxiliary" />
     <div v-else class="desktop-shell">
       <header class="titlebar">
-        <span class="product-name"
-          ><Icon name="cloud" :size="16" /> 网盘桌面</span
-        >
+        <span class="product-name">
+          <Icon name="cloud" :size="16" />首页
+        </span>
         <div class="title-spacer" />
         <a-dropdown
           v-if="store.user"
@@ -122,7 +159,8 @@ onUnmounted(() => unsubscribe?.());
             class="avatar"
             :title="store.user.nickname || store.user.username"
           >
-            <Icon name="user" /></button
+            <img v-if="avatar" :src="avatar" alt="" @error="avatar = ''" />
+            <Icon v-else name="user" /></button
           ><template #overlay
             ><a-menu
               ><a-menu-item disabled>{{
@@ -140,49 +178,25 @@ onUnmounted(() => unsubscribe?.());
         >
           <Icon name="user" />
         </button>
-        <span class="account-name">{{
-          store.user?.nickname || store.user?.username || "未登录"
-        }}</span
-        ><button title="最小化" @click="call('window:minimize')">
-          <Icon name="minus" :size="16" /></button
-        ><button title="最大化 / 还原" @click="call('window:maximize')">
-          <Icon name="max" :size="14" /></button
-        ><button
-          class="window-close"
-          title="关闭"
-          @click="call('window:close')"
-        >
-          <Icon name="window-close" :size="18" />
-        </button>
+        <CaptionControls />
       </header>
       <div class="global-header">
         <GlobalSearch />
         <div class="title-spacer" />
-        <span v-if="store.user?.total_space" class="header-capacity"
-          >{{ bytes(store.user.used_space) }} /
-          {{ bytes(store.user.total_space) }}</span
-        >
+        <HeaderCapacity
+          v-if="store.user?.total_space"
+          :used="store.user.used_space ?? 0"
+          :total="store.user.total_space"
+        />
         <span
+          v-if="connectionLabel"
           class="connection-state"
-          :title="
-            store.backend.error ||
-            (store.backend.connection === 'polling'
-              ? '实时连接中断，正在重连；任务状态通过定时刷新更新'
-              : '后台服务已连接')
-          "
+          :title="store.backend.error || (store.backend.connection === 'polling'
+            ? '实时连接中断，正在重连；任务状态通过定时刷新更新'
+            : connectionLabel)"
         >
           <i class="status-dot" :class="store.backend.state" />
-          {{
-            store.backend.state === "ready"
-              ? store.backend.connection === "polling"
-                ? "正在重连"
-                : store.backend.connection === "suspended"
-                  ? "等待唤醒"
-                  : ""
-              : store.backend.state === "failed"
-                ? "连接失败"
-                : "正在连接"
-          }}
+          {{ connectionLabel }}
         </span>
         <button
           v-if="store.backend.state === 'failed'"
@@ -197,7 +211,7 @@ onUnmounted(() => unsubscribe?.());
           placement="bottomRight"
           overlay-class-name="main-menu"
         >
-          <button class="icon-button" title="主菜单" aria-label="主菜单">
+          <button class="icon-button" aria-label="主菜单">
             <Icon name="menu" :size="20" />
           </button>
           <template #overlay
@@ -213,15 +227,15 @@ onUnmounted(() => unsubscribe?.());
         </a-dropdown>
       </div>
       <aside class="rail">
-        <router-link to="/files" class="rail-item" title="网盘"
+        <router-link to="/files" class="rail-item"
           ><Icon name="home" /><span>首页</span></router-link
         >
-        <router-link to="/transfers" class="rail-item" title="传输"
+        <router-link to="/transfers" class="rail-item"
           ><span class="rail-icon"
-            ><Icon name="transfer" :size="24" /><i
+            ><Icon name="transfer" /><i
               v-if="store.active.length"
               class="count"
-              >{{ store.active.length }}</i
+              >{{ countTransferRoots(store.active) }}</i
             ></span
           ><span>传输</span></router-link
         >
@@ -230,6 +244,7 @@ onUnmounted(() => unsubscribe?.());
       <div class="workspace">
         <main class="page-content"><router-view /></main>
       </div>
+      <ShareDialog batch v-if="store.batchPaths.length" :paths="store.batchPaths" @close="store.batchPaths = []" @view="viewShares" />
       <Login />
     </div>
   </a-config-provider>

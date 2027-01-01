@@ -31,6 +31,7 @@ const masked = new Set([
   "upload",
   "download",
   "file-row-share",
+  "toolbar-share",
   "batch-share",
   "folder-plus",
   "pause",
@@ -38,12 +39,15 @@ const masked = new Set([
   "trash",
   "more",
   "edit",
+  "file-row-rename",
   "move",
   "list",
   "grid",
   "row-location",
+  "row-open",
   "row-pause",
   "row-play",
+  "row-retry",
 ]);
 const images: Record<string, string> = {
   "settings-caption": "controls/settings-caption",

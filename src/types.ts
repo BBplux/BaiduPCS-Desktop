@@ -29,11 +29,11 @@ export interface FileEntry {
   server_filename: string;
   size: number;
   isdir: number;
-  category: number;
   server_mtime: number;
 }
 
 export interface Task {
+  group?: { id: string; remote_path: string; local_path: string };
   completed_at?: number | null;
   folder?: boolean;
   id: string;
@@ -64,12 +64,6 @@ export interface BackendStatus {
   connection?: string;
   state: string;
   error: string;
-  version: string;
-}
-
-export interface FileListResult {
-  list: FileEntry[];
-  has_more: boolean;
 }
 
 export interface QrGenerateResult {
@@ -193,6 +187,23 @@ export interface ShareSubscriptionItem {
   updated_at: string;
 }
 
+export interface RecycleItem {
+  fs_id: number;
+  path: string;
+  server_filename: string;
+  size: number;
+  isdir: number;
+  left_time: number;
+  server_ctime: number;
+  server_mtime: number;
+}
+
+export interface RecycleListResult {
+  list: RecycleItem[];
+  has_more: boolean;
+  page: number;
+}
+
 export interface IpcContract {
   status: { payload?: undefined; result: BackendStatus };
   "backend:restart": { payload?: undefined; result: BackendStatus };
@@ -204,30 +215,28 @@ export interface IpcContract {
   "window:maximize": { payload?: undefined; result: void };
   "window:close": { payload?: undefined; result: void };
   "window:show": { payload?: { route?: string }; result: void };
-  "float:pointer": {
-    payload: { phase: "start" | "move" | "end" };
-    result: void;
-  };
-  "float:menu": { payload?: undefined; result: void };
+  "tray:state": { payload?: undefined; result: {
+    name: string; quota: string; loggedIn: boolean; floating: boolean;
+    enabled: IpcContract["float:state"]["result"];
+  } };
+  "tray:action": { payload: IpcContract["float:action"]["payload"] | "login" | "website" | "feedback" | "recycle" | "show"; result: void };
+  "float:menu": { payload: { x: number; y: number }; result: void };
+  "float:state": { payload?: undefined; result: { resume?: boolean; pause?: boolean } };
+  "float:action": { payload: "main" | "upload" | "resume" | "pause" | "hide" | "settings" | "quit" | "dismiss"; result: void };
   "app:quit": { payload?: undefined; result: void };
-  "auth:official": { payload?: undefined; result: void };
   "auth:cookie": { payload: { cookies: string }; result: User };
+  "auth:avatar": { payload?: undefined; result: string };
   "auth:user": { payload?: undefined; result: User };
   "auth:qr": { payload?: undefined; result: QrGenerateResult };
   "auth:qr-status": { payload: { sign: string }; result: QrStatusResult };
   "auth:logout": { payload?: undefined; result: void };
   "files:list": {
-    payload: {
-      dir?: string;
-      page?: number;
-      order?: string;
-      desc?: boolean;
-    };
-    result: FileListResult;
+    payload: { dir: string };
+    result: FileEntry[];
   };
   "files:search": {
-    payload: { key: string; page?: number };
-    result: FileListResult;
+    payload: { key: string };
+    result: FileEntry[];
   };
   "files:mkdir": {
     payload: { dir: string; name: string };
@@ -237,6 +246,7 @@ export interface IpcContract {
     payload: { path: string; name: string; id: number };
     result: FileOperationResult;
   };
+  "files:copy": IpcContract["files:move"];
   "files:move": {
     payload: {
       items: Array<{ path: string; name: string }>;
@@ -249,7 +259,7 @@ export interface IpcContract {
     result: FileOperationResult;
   };
   download: {
-    payload: { items: DownloadItemPayload[] };
+    payload: { items: DownloadItemPayload[]; directory?: string; setDefault?: boolean };
     result: { failed?: unknown[]; [key: string]: unknown };
   };
   "upload:choose": {
@@ -269,12 +279,11 @@ export interface IpcContract {
     payload: { id: string; kind: TaskKind; action: TaskAction };
     result: unknown;
   };
-  "tasks:open-directory": { payload: { id: string }; result: void };
+  "tasks:open-file": { payload: { id: string; kind: TaskKind; group?: boolean }; result: void };
+  "tasks:open-directory": { payload: { id: string; kind?: TaskKind; group?: boolean }; result: void };
+  "directory:pick": { payload?: undefined; result: string };
   "directory:choose": { payload?: undefined; result: Settings };
   "directory:open": { payload?: undefined; result: string };
-  "share-window:open": { payload: { paths: string[]; foldersOnly: boolean }; result: void };
-  "share-window:selection": { payload?: undefined; result: { paths: string[]; foldersOnly: boolean } };
-  "share-window:close": { payload?: undefined; result: void };
   "shares:list": { payload?: { page?: number }; result: ShareListResult };
   "shares:create": {
     payload: { paths: string[]; period: number; pwd?: string };
@@ -333,6 +342,11 @@ export interface IpcContract {
   "subscriptions:disable": { payload: { id: string }; result: unknown };
   "subscriptions:trigger": { payload: { id: string }; result: unknown };
   "subscriptions:delete": { payload: { id: string }; result: unknown };
+  "recycle:verify": { payload?: undefined; result: void };
+  "recycle:list": { payload?: { page?: number }; result: RecycleListResult };
+  "recycle:restore": { payload: { fs_ids: number[] }; result: unknown };
+  "recycle:delete": { payload: { fs_ids: number[] }; result: unknown };
+  "recycle:clear": { payload?: undefined; result: { cleared: number } };
 }
 
 export type IpcCommand = keyof IpcContract;
@@ -341,6 +355,7 @@ export type DesktopEvent =
   | { type: "navigate"; route: string }
   | { type: "settings"; settings: Settings }
   | { type: "settings-section"; section: string }
+  | { type: "transfer-upload-drop"; paths: string[] }
   | { type: "floating-upload" }
   | { type: "tasks"; tasks: Task[] }
   | { type: "tasks-changed" }
@@ -357,7 +372,7 @@ declare global {
       call: (
         command: string,
         payload?: unknown,
-      ) => Promise<{ ok: boolean; data?: unknown; error?: string }>;
+      ) => Promise<{ ok: boolean; data?: unknown; error?: string; code?: string }>;
       filePath: (file: File) => string;
       on: (callback: (event: DesktopEvent) => void) => () => void;
     };
