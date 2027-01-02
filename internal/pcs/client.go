@@ -24,19 +24,35 @@ type Client struct {
 
 	qrMu       sync.Mutex
 	qrSessions map[string]*qrSession
+
+	authMu         sync.Mutex
+	authSessions   map[string]*nativeAuthSession
+	countryCodes   []CountryCodeOption
+	passportOrigin string
+	wappassOrigin  string
+	panOrigin      string
+	authTransport  http.RoundTripper
+	cookieLoginFn  func(string) (*User, error)
 }
 
 func NewClient(st *store.Store) *Client {
 	c := &Client{
-		store:      st,
-		httpCli:    &http.Client{Timeout: 20 * time.Second},
-		qrSessions: make(map[string]*qrSession),
+		store:          st,
+		httpCli:        &http.Client{Timeout: 20 * time.Second},
+		qrSessions:     make(map[string]*qrSession),
+		authSessions:   make(map[string]*nativeAuthSession),
+		passportOrigin: "https://passport.baidu.com",
+		wappassOrigin:  "https://wappass.baidu.com",
+		panOrigin:      "https://pan.baidu.com",
 	}
 	c.restoreSavedAccount()
 	return c
 }
 
 func (c *Client) restoreSavedAccount() {
+	if c.store == nil {
+		return
+	}
 	data := c.store.LoadAccounts()
 	if data.ActiveUID == 0 && len(data.Users) == 0 {
 		return

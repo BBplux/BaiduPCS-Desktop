@@ -186,6 +186,96 @@ func (s *DesktopService) dispatch(command string, raw json.RawMessage) (any, err
 		}
 		return nil, nil
 
+	case "auth:password":
+		p, err := decode[pcs.PasswordLoginRequest](raw)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.pcs.LoginWithPassword(p)
+		if err != nil {
+			return nil, err
+		}
+		if res.Status == "success" && res.User != nil {
+			s.Emit(map[string]any{"type": "logged-in", "user": res.User})
+			s.transfers.AutoResumeIfEnabled()
+		}
+		return res, nil
+
+	case "auth:sms-send":
+		p, err := decode[pcs.SmsSendRequest](raw)
+		if err != nil {
+			return nil, err
+		}
+		return s.pcs.SendSMSDynamicPassword(p)
+
+	case "auth:sms-login":
+		p, err := decode[pcs.SmsLoginRequest](raw)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.pcs.LoginWithSMSDynamicPassword(p)
+		if err != nil {
+			return nil, err
+		}
+		if res.Status == "success" && res.User != nil {
+			s.Emit(map[string]any{"type": "logged-in", "user": res.User})
+			s.transfers.AutoResumeIfEnabled()
+		}
+		return res, nil
+
+	case "auth:captcha-refresh":
+		p, err := decode[struct {
+			SessionID string `json:"session_id"`
+		}](raw)
+		if err != nil {
+			return nil, err
+		}
+		return s.pcs.RefreshLoginCaptcha(p.SessionID)
+
+	case "auth:verify-send":
+		p, err := decode[struct {
+			SessionID  string `json:"session_id"`
+			VerifyType string `json:"verify_type"`
+		}](raw)
+		if err != nil {
+			return nil, err
+		}
+		return s.pcs.SendLoginVerifyCode(p.SessionID, p.VerifyType)
+
+	case "auth:verify-submit":
+		p, err := decode[struct {
+			SessionID  string `json:"session_id"`
+			VerifyType string `json:"verify_type"`
+			Code       string `json:"code"`
+		}](raw)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.pcs.SubmitLoginVerifyCode(p.SessionID, p.VerifyType, p.Code)
+		if err != nil {
+			return nil, err
+		}
+		if res.Status == "success" && res.User != nil {
+			s.Emit(map[string]any{"type": "logged-in", "user": res.User})
+			s.transfers.AutoResumeIfEnabled()
+		}
+		return res, nil
+
+	case "auth:country-codes":
+		return s.pcs.ListCountryCodes(), nil
+
+	case "auth:usernames":
+		return s.pcs.SavedUsernames(), nil
+
+	case "auth:username-delete":
+		p, err := decode[struct {
+			Username string `json:"username"`
+		}](raw)
+		if err != nil {
+			return nil, err
+		}
+		return s.pcs.DeleteSavedUsername(p.Username), nil
+
 	case "auth:cookie":
 		p, err := decode[struct {
 			Cookies string `json:"cookies"`

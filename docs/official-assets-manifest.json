@@ -934,6 +934,91 @@
       "destination": "src/assets/official/tray-menu/exit-32.png",
       "evidence": "参考最新版 Windows 托盘右键菜单，Lanczos 缩放，见 docs/assets.md",
       "sha256": "4a78558532630dfa6c9dc27bbcd3d0bcc5dd06ab3dc88da9e2d6ab56beb5212a"
+    },
+    {
+      "destination": "src/assets/official/login/account-icon.png",
+      "evidence": "参考最新版登录框底部账号登录图标（1x），见 docs/assets.md",
+      "sha256": "ae7b7da4ff594cae977e77ce0e9e48d89069ef43f0999129bfbd5e7e4db14ce3"
+    },
+    {
+      "destination": "src/assets/official/login/account-icon@2x.png",
+      "evidence": "参考最新版登录框底部账号登录图标（2x），见 docs/assets.md",
+      "sha256": "ae86037483717491424d4411b25e0d33d56e84e36099385b11e1d652fb0d38e0"
+    },
+    {
+      "destination": "src/assets/official/login/phone-icon.png",
+      "evidence": "参考最新版登录框底部短信登录图标（1x），见 docs/assets.md",
+      "sha256": "c1f3f722d8d0196f74d1e68f06f88adc760abf27312a20889678948da30511e0"
+    },
+    {
+      "destination": "src/assets/official/login/phone-icon@2x.png",
+      "evidence": "参考最新版登录框底部短信登录图标（2x），见 docs/assets.md",
+      "sha256": "9179ec105434ac477b69ac318478b5e7d31fd2a243a51bc95ac83cdf2547a47c"
+    },
+    {
+      "destination": "src/assets/official/login/qrcode-icon.png",
+      "evidence": "参考最新版登录框底部扫码登录图标（1x），见 docs/assets.md",
+      "sha256": "5583cb9340f517729aa1b37dafff4084c797590f0ed404eebe413360be125a39"
+    },
+    {
+      "destination": "src/assets/official/login/qrcode-icon@2x.png",
+      "evidence": "参考最新版登录框底部扫码登录图标（2x），见 docs/assets.md",
+      "sha256": "24ac9282fbb292bedf6a130593461d65a700cc6dab1f9a22a75e079e5a8bfcc1"
+    },
+    {
+      "destination": "src/assets/official/login/clear-btn.png",
+      "evidence": "参考最新版登录输入框清除按钮三态精灵图（1x），见 docs/assets.md",
+      "sha256": "be8ab70420366f7ee180a984ddd2aa06e6dfc2c4a19068f1610a6086d4353fb7"
+    },
+    {
+      "destination": "src/assets/official/login/clear-btn@2x.png",
+      "evidence": "参考最新版登录输入框清除按钮三态精灵图（2x），见 docs/assets.md",
+      "sha256": "1d90be092181c77fe6c6889759d34018ce5b4c1944aa780c5567e6cb6a323045"
+    },
+    {
+      "destination": "src/assets/official/login/delete-account.png",
+      "evidence": "参考最新版历史账号下拉项删除按钮三态精灵图（1x），见 docs/assets.md",
+      "sha256": "e15992c33fcc6028bd09470d8d173f73ece722b8f5b6c88f3c197340d91a12ac"
+    },
+    {
+      "destination": "src/assets/official/login/delete-account@2x.png",
+      "evidence": "参考最新版历史账号下拉项删除按钮三态精灵图（2x），见 docs/assets.md",
+      "sha256": "5b17f668f81100be8420f5fa8e1d0de361dbc73a0b572bd37e06a5ab3110eefc"
+    },
+    {
+      "destination": "src/assets/official/login/error-tip.png",
+      "evidence": "参考最新版登录错误提示图标（1x），见 docs/assets.md",
+      "sha256": "76651d8bfba2fb01904852e12d1b2a8b52039e809e511e12dde351b46183ed31"
+    },
+    {
+      "destination": "src/assets/official/login/error-tip@2x.png",
+      "evidence": "参考最新版登录错误提示图标（2x），见 docs/assets.md",
+      "sha256": "0c0c9af0ab4c53315e3c29fbd4c68d4fbc9cca511351374c80af25d790811184"
+    },
+    {
+      "destination": "src/assets/official/login/qrcode-guide.png",
+      "evidence": "参考最新版扫码登录右侧操作引导图，见 docs/assets.md",
+      "sha256": "6bf4e77f1a2e8134209f94097b1fc93738b655f9360ae9b2a308ec7411f95523"
+    },
+    {
+      "destination": "src/assets/official/login/qrcode-reload.png",
+      "evidence": "参考最新版扫码失效刷新按钮三态精灵图（1x），见 docs/assets.md",
+      "sha256": "b7d4aedcd77ae74e8fdb55de83df9ce8cca2b7fddec72ed2232d27f44281259a"
+    },
+    {
+      "destination": "src/assets/official/login/qrcode-reload@2x.png",
+      "evidence": "参考最新版扫码失效刷新按钮三态精灵图（2x），见 docs/assets.md",
+      "sha256": "1049ea1735425199ca1de4db17f76979ea154773cd371371b23e96f3ee3044fd"
+    },
+    {
+      "destination": "src/assets/official/login/scan-success.png",
+      "evidence": "参考最新版扫码成功状态图标（1x），见 docs/assets.md",
+      "sha256": "2826cdd6cd62f1b338ca5cd3b68692fca92fe6c122a36e98d5f1998c5b8749ae"
+    },
+    {
+      "destination": "src/assets/official/login/scan-success@2x.png",
+      "evidence": "参考最新版扫码成功状态图标（2x），见 docs/assets.md",
+      "sha256": "85a343128f568abb3787d57a0e1fc84932f4fb18d64088dc7c12597c5c2060ed"
     }
   ]
 }

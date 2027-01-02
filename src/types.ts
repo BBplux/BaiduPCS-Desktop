@@ -1,7 +1,8 @@
 export type TaskKind = "download" | "upload";
 export type TaskAction = "pause" | "resume" | "delete";
 export type DownloadConflictStrategy = "auto_rename" | "skip" | "overwrite";
-export type UploadConflictStrategy = "auto_rename" | "smart_dedup" | "overwrite";
+export type UploadConflictStrategy =
+  "auto_rename" | "smart_dedup" | "overwrite";
 export type TaskStatus =
   | "pending"
   | "queued"
@@ -75,6 +76,74 @@ export interface QrStatusResult {
   status: string;
   message?: string;
   user?: User;
+}
+
+export interface CountryCodeOption {
+  code: string;
+  display: string;
+  name: string;
+}
+
+export interface PasswordLoginRequest {
+  session_id?: string;
+  username: string;
+  password: string;
+  verify_code?: string;
+  vcode_str?: string;
+}
+
+export interface SmsSendRequest {
+  session_id?: string;
+  phone: string;
+  country_code?: string;
+  verify_code?: string;
+  vcode_str?: string;
+  vcode_sign?: string;
+}
+
+export interface SmsLoginRequest {
+  session_id?: string;
+  phone: string;
+  country_code?: string;
+  dynamic_pass: string;
+  verify_code?: string;
+  vcode_str?: string;
+}
+
+export interface NativeLoginResult {
+  status: "success" | "need_captcha" | "need_verify" | (string & {});
+  session_id?: string;
+  message?: string;
+  errno?: number;
+  captcha_image?: string;
+  vcode_str?: string;
+  vcode_sign?: string;
+  phone?: string;
+  email?: string;
+  user?: User;
+}
+
+export interface SmsSendResult {
+  status: "sent" | "need_captcha" | (string & {});
+  session_id?: string;
+  message?: string;
+  errno?: number;
+  sms_code_length?: number;
+  captcha_image?: string;
+  vcode_str?: string;
+  vcode_sign?: string;
+}
+
+export interface CaptchaRefreshResult {
+  session_id: string;
+  captcha_image: string;
+  vcode_str: string;
+  vcode_sign?: string;
+}
+
+export interface VerifySendResult {
+  status: string;
+  message: string;
 }
 
 export interface BatchResult {
@@ -215,15 +284,66 @@ export interface IpcContract {
   "window:maximize": { payload?: undefined; result: void };
   "window:close": { payload?: undefined; result: void };
   "window:show": { payload?: { route?: string }; result: void };
-  "tray:state": { payload?: undefined; result: {
-    name: string; quota: string; loggedIn: boolean; floating: boolean;
-    enabled: IpcContract["float:state"]["result"];
-  } };
-  "tray:action": { payload: IpcContract["float:action"]["payload"] | "login" | "website" | "feedback" | "recycle" | "show"; result: void };
+  "tray:state": {
+    payload?: undefined;
+    result: {
+      name: string;
+      quota: string;
+      loggedIn: boolean;
+      floating: boolean;
+      enabled: IpcContract["float:state"]["result"];
+    };
+  };
+  "tray:action": {
+    payload:
+      | IpcContract["float:action"]["payload"]
+      | "login"
+      | "website"
+      | "feedback"
+      | "recycle"
+      | "show";
+    result: void;
+  };
   "float:menu": { payload: { x: number; y: number }; result: void };
-  "float:state": { payload?: undefined; result: { resume?: boolean; pause?: boolean } };
-  "float:action": { payload: "main" | "upload" | "resume" | "pause" | "hide" | "settings" | "quit" | "dismiss"; result: void };
+  "float:state": {
+    payload?: undefined;
+    result: { resume?: boolean; pause?: boolean };
+  };
+  "float:action": {
+    payload:
+      | "main"
+      | "upload"
+      | "resume"
+      | "pause"
+      | "hide"
+      | "settings"
+      | "quit"
+      | "dismiss";
+    result: void;
+  };
   "app:quit": { payload?: undefined; result: void };
+  "auth:password": { payload: PasswordLoginRequest; result: NativeLoginResult };
+  "auth:sms-send": { payload: SmsSendRequest; result: SmsSendResult };
+  "auth:sms-login": { payload: SmsLoginRequest; result: NativeLoginResult };
+  "auth:captcha-refresh": {
+    payload: { session_id: string };
+    result: CaptchaRefreshResult;
+  };
+  "auth:verify-send": {
+    payload: { session_id: string; verify_type: "mobile" | "email" };
+    result: VerifySendResult;
+  };
+  "auth:verify-submit": {
+    payload: {
+      session_id: string;
+      verify_type: "mobile" | "email";
+      code: string;
+    };
+    result: NativeLoginResult;
+  };
+  "auth:country-codes": { payload?: undefined; result: CountryCodeOption[] };
+  "auth:usernames": { payload?: undefined; result: string[] };
+  "auth:username-delete": { payload: { username: string }; result: string[] };
   "auth:cookie": { payload: { cookies: string }; result: User };
   "auth:avatar": { payload?: undefined; result: string };
   "auth:user": { payload?: undefined; result: User };
@@ -259,7 +379,11 @@ export interface IpcContract {
     result: FileOperationResult;
   };
   download: {
-    payload: { items: DownloadItemPayload[]; directory?: string; setDefault?: boolean };
+    payload: {
+      items: DownloadItemPayload[];
+      directory?: string;
+      setDefault?: boolean;
+    };
     result: { failed?: unknown[]; [key: string]: unknown };
   };
   "upload:choose": {
@@ -279,8 +403,14 @@ export interface IpcContract {
     payload: { id: string; kind: TaskKind; action: TaskAction };
     result: unknown;
   };
-  "tasks:open-file": { payload: { id: string; kind: TaskKind; group?: boolean }; result: void };
-  "tasks:open-directory": { payload: { id: string; kind?: TaskKind; group?: boolean }; result: void };
+  "tasks:open-file": {
+    payload: { id: string; kind: TaskKind; group?: boolean };
+    result: void;
+  };
+  "tasks:open-directory": {
+    payload: { id: string; kind?: TaskKind; group?: boolean };
+    result: void;
+  };
   "directory:pick": { payload?: undefined; result: string };
   "directory:choose": { payload?: undefined; result: Settings };
   "directory:open": { payload?: undefined; result: string };
@@ -290,7 +420,10 @@ export interface IpcContract {
     result: CreateShareResult;
   };
   "shares:detail": { payload: { id: number }; result: ShareDetailResult };
-  "shares:cancel": { payload: { share_ids: number[] }; result: { success: boolean } };
+  "shares:cancel": {
+    payload: { share_ids: number[] };
+    result: { success: boolean };
+  };
   "shares:expire": {
     payload: { share_ids: number[]; days: number };
     result: {
@@ -372,7 +505,12 @@ declare global {
       call: (
         command: string,
         payload?: unknown,
-      ) => Promise<{ ok: boolean; data?: unknown; error?: string; code?: string }>;
+      ) => Promise<{
+        ok: boolean;
+        data?: unknown;
+        error?: string;
+        code?: string;
+      }>;
       filePath: (file: File) => string;
       on: (callback: (event: DesktopEvent) => void) => () => void;
     };

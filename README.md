@@ -20,7 +20,7 @@ BaiduPCS-Desktop 可以管理网盘文件、上传下载文件夹、创建分享
 
 ### 账号与文件管理
 
-- **登录入口**：默认扫码，另有手动 Cookie 登录。验证边界见[迁移状态](docs/migration-status.md)。
+- **登录入口**：支持账号密码登录（手机号、邮箱或用户名）、手机号短信验证码登录、扫码登录及手动 Cookie 登录。验证边界见[迁移状态](docs/migration-status.md)。
 - **文件浏览**：列表与网格视图、文件搜索、目录导航、前进后退、排序与列宽调整。
 - **文件操作**：新建目录、重命名、移动、复制和确认后移入回收站。回收站的[安全验证限制](docs/recycle-verification.md)已单独记录。
 
@@ -74,7 +74,7 @@ npm run dev
 
 从 [GitHub Releases](https://github.com/BBplux/BaiduPCS-Desktop/releases/latest) 下载 Windows x64 安装包（`setup.exe`）或便携压缩包（`portable.zip`）。安装后从开始菜单打开，或解压后运行 `BaiduPCS-Desktop.exe`。两者均需要 WebView2。升级前请先处理旧版传输任务并退出旧客户端，勿假设旧任务可以跨版本续传。
 
-启动后点击登录入口，选择扫码或 Cookie 登录；登录后即可浏览文件并创建传输任务。
+启动后点击登录入口，可使用账号密码、短信验证码、扫码或 Cookie 登录；登录后即可浏览文件并创建传输任务。
 
 ## 开发与构建
 

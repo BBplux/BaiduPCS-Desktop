@@ -138,3 +138,14 @@
 ### Windows 系统托盘菜单
 
 参考最新版 Windows 个人网盘托盘菜单，对照右键截图核实主面板、上传、退出分别使用 `tray_open_home.png`、`menu_upload.png`、`tray_exit.png`。保留 16×16 PNG，存入 `src/assets/official/tray-menu/`，由 `src/views/TrayMenu.vue` 按 16 DIP 显示。用 Pillow 的 Lanczos 从原图直接生成 20、24、32 像素版本（文件名后加 `-20`、`-24`、`-32`），通过 srcset 匹配 125%、150%、200% 缩放。托盘图标和菜单窗口由 `internal/app/tray.go` 管理。更新时按上述菜单项逐一核对、更新资源清单并运行 `npm run check:assets`。账号行不显示未经核实的会员标志。
+
+### 登录窗口
+
+参考最新版 Windows 客户端登录窗口，右侧登录面板采用 543px 宽度与 514px 最小高度，去除左侧推广海报、第三方社交账号入口及商业协议勾选区，保留第三方客户端标识。已核实并按原始字节导入 `src/assets/official/login/` 的 17 项 PNG 资源：
+
+- 底部登录方式切换按钮：`account-icon.png`、`phone-icon.png`、`qrcode-icon.png` 及其 `@2x` 资源，分别对应账号登录、短信登录、扫码登录，按 20×20 DIP 显示；`Cookie 登录` 属于第三方客户端扩展，无对应官方图标，保持纯文字按钮，不使用图标库替代。
+- 输入框与历史账号下拉操作：`clear-btn.png`（60×20，`@2x` 为 120×40）为输入框右侧清除按钮水平三态精灵图，单帧 20×20 DIP；`delete-account.png`（48×16，`@2x` 为 96×32）为历史账号下拉项悬停蓝底行右侧的白色删除按钮水平三态精灵图，单帧 16×16 DIP。
+- 错误提示：`error-tip.png` 及其 `@2x` 资源，按 16×16 DIP 与 `#ff4040` 错误文案并排显示。
+- 扫码登录状态与引导：`qrcode-guide.png`（160×152）位于 154×154 二维码框右侧；`scan-success.png` 及其 `@2x` 资源按 46×46 DIP 用于扫码成功遮罩；`qrcode-reload.png`（138×46，`@2x` 为 276×92）为二维码失效或加载失败遮罩中的刷新按钮水平三态精灵图，单帧 46×46 DIP。
+
+登录主按钮的常态、悬停、按下蓝色横向渐变与禁用态 `#99d5ff`、输入框圆角边框与聚焦色 `#0095ff`，均按最新版登录面板对应控件采样还原。更新时同步维护 `official-assets-manifest.json` 并执行 `npm run check:assets`。

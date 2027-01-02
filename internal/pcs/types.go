@@ -28,6 +28,74 @@ type QrStatusResult struct {
 	User    *User  `json:"user,omitempty"`
 }
 
+type CountryCodeOption struct {
+	Code    string `json:"code"`
+	Display string `json:"display"`
+	Name    string `json:"name"`
+}
+
+type PasswordLoginRequest struct {
+	SessionID  string `json:"session_id,omitempty"`
+	Username   string `json:"username"`
+	Password   string `json:"password"`
+	VerifyCode string `json:"verify_code,omitempty"`
+	VcodeStr   string `json:"vcode_str,omitempty"`
+}
+
+type SmsSendRequest struct {
+	SessionID   string `json:"session_id,omitempty"`
+	Phone       string `json:"phone"`
+	CountryCode string `json:"country_code,omitempty"`
+	VerifyCode  string `json:"verify_code,omitempty"`
+	VcodeStr    string `json:"vcode_str,omitempty"`
+	VcodeSign   string `json:"vcode_sign,omitempty"`
+}
+
+type SmsLoginRequest struct {
+	SessionID   string `json:"session_id,omitempty"`
+	Phone       string `json:"phone"`
+	CountryCode string `json:"country_code,omitempty"`
+	DynamicPass string `json:"dynamic_pass"`
+	VerifyCode  string `json:"verify_code,omitempty"`
+	VcodeStr    string `json:"vcode_str,omitempty"`
+}
+
+type NativeLoginResult struct {
+	Status       string `json:"status"`
+	SessionID    string `json:"session_id,omitempty"`
+	Message      string `json:"message,omitempty"`
+	Errno        int    `json:"errno,omitempty"`
+	CaptchaImage string `json:"captcha_image,omitempty"`
+	VcodeStr     string `json:"vcode_str,omitempty"`
+	VcodeSign    string `json:"vcode_sign,omitempty"`
+	Phone        string `json:"phone,omitempty"`
+	Email        string `json:"email,omitempty"`
+	User         *User  `json:"user,omitempty"`
+}
+
+type SmsSendResult struct {
+	Status        string `json:"status"`
+	SessionID     string `json:"session_id,omitempty"`
+	Message       string `json:"message,omitempty"`
+	Errno         int    `json:"errno,omitempty"`
+	SmsCodeLength int    `json:"sms_code_length,omitempty"`
+	CaptchaImage  string `json:"captcha_image,omitempty"`
+	VcodeStr      string `json:"vcode_str,omitempty"`
+	VcodeSign     string `json:"vcode_sign,omitempty"`
+}
+
+type CaptchaRefreshResult struct {
+	SessionID    string `json:"session_id"`
+	CaptchaImage string `json:"captcha_image"`
+	VcodeStr     string `json:"vcode_str"`
+	VcodeSign    string `json:"vcode_sign,omitempty"`
+}
+
+type VerifySendResult struct {
+	Status  string `json:"status"`
+	Message string `json:"message"`
+}
+
 type ShareRecord struct {
 	ShareID         int64   `json:"share_id"`
 	FsIDs           []int64 `json:"fs_ids"`
