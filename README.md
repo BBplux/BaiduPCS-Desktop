@@ -72,7 +72,7 @@ npm run dev
 
 ### 下载 Windows 版
 
-从 [GitHub Releases](https://github.com/BBplux/BaiduPCS-Desktop/releases/latest) 下载 Windows x64 安装包（`setup.exe`）或便携压缩包（`portable.zip`）。安装后从开始菜单打开，或解压后运行 `BaiduPCS-Desktop.exe`。两者均需要 WebView2。升级前请先处理旧版传输任务并退出旧客户端，勿假设旧任务可以跨版本续传。
+从 [GitHub Releases](https://github.com/BBplux/BaiduPCS-Desktop/releases/latest) 下载 Windows x64 安装包（`setup.exe`）或便携压缩包（`portable.zip`）。安装程序默认安装至 `Program Files`（支持自定义安装路径、创建桌面与开始菜单快捷方式，并在缺失 WebView2 时自动引导安装）；便携包解压后直接运行 `BaiduPCS-Desktop.exe`（需系统已安装 WebView2）。升级前请先处理旧版传输任务并退出旧客户端，勿假设旧任务可以跨版本续传。
 
 启动后点击登录入口，可使用账号密码、短信验证码、扫码或 Cookie 登录；登录后即可浏览文件并创建传输任务。
 

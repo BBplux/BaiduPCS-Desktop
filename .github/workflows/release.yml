@@ -105,6 +105,8 @@ jobs:
               notes=(--notes "桌面架构迁移完成：Wails v3 + Vue 3 + BaiduPCS-Go。改进文件排序、系统托盘、悬浮窗与启动性能。适用于 Windows 10/11 x64，需 WebView2。选择 setup.exe 安装，或解压 portable.zip 后运行。支持扫码和手动 Cookie 登录；旧版任务请在升级前处理完毕。")
             elif [[ "$RELEASE_TAG" == v0.3.1 ]]; then
               notes=(--notes "新增原生账号密码登录（同时支持手机号、邮箱、用户名三合一检索，内联图形验证码与手机/邮箱二次安全验证）及手机号短信验证码登录，全程基于原生协议交互，不依赖网页登录窗口；对齐最新版 Windows 客户端登录面板布局与资源，保留扫码登录与手动 Cookie 登录。适用于 Windows 10/11 x64，需 WebView2。选择 setup.exe 安装，或解压 portable.zip 后运行。")
+            elif [[ "$RELEASE_TAG" == v0.3.3 ]]; then
+              notes=(--notes "升级 Windows NSIS 安装程序：启用高 DPI 清晰度适配（ManifestDPIAware），默认系统级安装至 Program Files 并支持自定义安装目录，新增桌面快捷方式创建及 WebView2 运行时缺失自动检测与引导安装。包含原生账号密码登录（手机号/邮箱/用户名）、短信验证码登录、扫码登录与手动 Cookie 登录。适用于 Windows 10/11 x64，选择 setup.exe 安装，或解压 portable.zip 后运行。")
             fi
             gh release create "$RELEASE_TAG" --verify-tag --draft "${notes[@]}" --title "BaiduPCS-Desktop $RELEASE_TAG"
           fi
